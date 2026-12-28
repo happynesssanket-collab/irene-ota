@@ -1,0 +1,9 @@
+{
+  "version": "4.3.1",
+  "versionCode": 431,
+  "bundleUrl": "https://happynesssanket-collab.github.io/irene-ota/index.html",
+  "sha256": "b15c250a5778b4232406ab6918d593125ab50becaf38e92930b5064116cedd2b",
+  "rulesUrl": "https://happynesssanket-collab.github.io/irene-ota/rules.json",
+  "rulesSha256": "a10d8d6d3aabddd51b032968b923dcb370364e332d179689a76910d357f4d897",
+  "notes": "Irene AI v4.3.1 live OTA release hosted on GitHub Pages with SHA-256 verification and rules.json sync."
+}

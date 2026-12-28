@@ -1,0 +1,33 @@
+{
+  "updatedAt": "2026-12-28",
+  "note": "Synced live OTA India spam signatures, news brief & upcoming festivals.",
+  "suspects": [
+    {
+      "number": "+91 14099 77812",
+      "label": "Pre-Approved Loan Bot",
+      "category": "Loan Scam",
+      "reports": 192,
+      "confidence": 96,
+      "status": "flagged"
+    }
+  ],
+  "news": [
+    {
+      "id": "n-ota-1",
+      "cat": "Tech & AI",
+      "time": "OTA Live",
+      "title": "Irene OTA live feed connected — new spam & festival updates sync automatically",
+      "summary": "This item came from rules.json, confirming live OTA rule delivery works without reinstalling the APK."
+    }
+  ],
+  "festivals": [
+    {
+      "id": "f-ota-lohri",
+      "name": "Lohri",
+      "date": "2027-01-13",
+      "tag": "Harvest",
+      "wishEn": "Warm wishes on Lohri! May the bonfire bring joy, health, and abundance.",
+      "wishHi": "Lohri di lakh lakh vadhaiyan! Khushiyan, sehat aur samriddhi hamesha bani rahe."
+    }
+  ]
+}

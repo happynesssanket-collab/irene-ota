@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Irene AI — Self-Evolving Companion (12 Pages)</title>
+  <script src="./assets/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --irene-deep: #090418;
+      --irene-mid: #1a0938;
+      --irene-royal: #351161;
+      --irene-amethyst: #7b36b8;
+      --irene-magenta: #a848b8;
+      --irene-glass: rgba(18, 7, 38, 0.56);
+      --irene-glass-strong: rgba(15, 6, 33, 0.78);
+      --irene-glass-soft: rgba(255, 255, 255, 0.06);
+      --irene-border: rgba(216, 180, 254, 0.18);
+      --irene-border-strong: rgba(216, 180, 254, 0.34);
+      --irene-text: #f6f1ff;
+      --irene-muted: #c4b5e2;
+      --irene-accent: #c084fc;
+      --irene-accent-2: #e879f9;
+      --irene-safe: #34d399;
+      --irene-warn: #fbbf24;
+      --irene-danger: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: var(--irene-text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--irene-deep);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* bg_irene — Galaxy Purple Background image applied across all 12 pages */
+    .bg-irene-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(9, 4, 24, 0.24) 0%, rgba(14, 5, 34, 0.34) 100%),
+        url('./assets/bg_irene.jpg') center center / cover no-repeat,
+        #090418;
+    }
+
+    .bg-irene-layer::before {
+      content: "";
+      position: absolute;
+      inset: -15%;
+      background:
+        radial-gradient(circle at 65% 26%, rgba(232, 121, 249, 0.16), transparent 36%),
+        radial-gradient(circle at 26% 68%, rgba(124, 58, 237, 0.18), transparent 38%),
+        radial-gradient(circle at 86% 62%, rgba(192, 132, 252, 0.14), transparent 34%);
+      filter: blur(42px);
+      animation: nebulaDrift 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes nebulaDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-2%, 2.5%, 0) scale(1.06); }
+    }
+
+    #starfield {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
+
+    .glass {
+      background: var(--irene-glass);
+      border: 1px solid var(--irene-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 12px 36px rgba(5, 2, 14, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-strong {
+      background: var(--irene-glass-strong);
+      border: 1px solid var(--irene-border-strong);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      box-shadow: 0 18px 48px rgba(4, 1, 12, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .glass-soft {
+      background: var(--irene-glass-soft);
+      border: 1px solid rgba(216, 180, 254, 0.12);
+    }
+
+    .irene-btn {
+      background: linear-gradient(135deg, #9333ea 0%, #c026d3 100%);
+      color: #ffffff;
+      border: 1px solid rgba(240, 171, 252, 0.35);
+      box-shadow: 0 8px 24px rgba(147, 51, 234, 0.36);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .irene-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(192, 38, 211, 0.44);
+    }
+    .irene-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .irene-input {
+      background: rgba(11, 4, 24, 0.62);
+      border: 1px solid rgba(216, 180, 254, 0.2);
+      color: #ffffff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .irene-input::placeholder {
+      color: rgba(196, 181, 226, 0.6);
+    }
+    .irene-input:focus {
+      outline: none;
+      border-color: #c084fc;
+      box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.22);
+    }
+
+    .nav-item {
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover {
+      background: rgba(192, 132, 252, 0.11);
+      color: #fff;
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.34), rgba(192, 38, 211, 0.24));
+      border-color: rgba(232, 121, 249, 0.38);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(126, 34, 206, 0.26);
+    }
+
+    .toggle-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(216, 180, 254, 0.22);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .toggle-track.on {
+      background: linear-gradient(135deg, #9333ea, #c026d3);
+      border-color: rgba(240, 171, 252, 0.5);
+    }
+    .toggle-track.on::after {
+      transform: translateX(20px);
+    }
+
+    .page-enter {
+      animation: pageFade 0.24s ease-out;
+    }
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .orb-core {
+      background: radial-gradient(circle at 32% 28%, #f5d0fe 0%, #c084fc 28%, #7e22ce 64%, #2e1065 100%);
+      box-shadow: 0 0 42px rgba(192, 132, 252, 0.55), 0 0 90px rgba(147, 51, 234, 0.32), inset 0 0 24px rgba(255, 255, 255, 0.3);
+    }
+    .orb-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(232, 121, 249, 0.35);
+      pointer-events: none;
+    }
+    .voice-active .orb-ring-1 { animation: pulseRing 2.1s ease-out infinite; }
+    .voice-active .orb-ring-2 { animation: pulseRing 2.1s ease-out 0.7s infinite; }
+    .voice-active .orb-ring-3 { animation: pulseRing 2.1s ease-out 1.4s infinite; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      100% { transform: scale(1.62); opacity: 0; }
+    }
+
+    .wave-bar {
+      width: 5px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #f0abfc, #9333ea);
+      transition: height 0.2s ease;
+    }
+    .voice-active .wave-bar {
+      animation: waveBounce 0.9s ease-in-out infinite;
+    }
+    @keyframes waveBounce {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.7; }
+      50% { transform: scaleY(1.15); opacity: 1; }
+    }
+
+    .sos-btn {
+      background: radial-gradient(circle at 32% 28%, #fda4af 0%, #f43f5e 40%, #9f1239 100%);
+      box-shadow: 0 0 0 12px rgba(244, 63, 94, 0.14), 0 0 48px rgba(244, 63, 94, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .sos-btn:hover { transform: scale(1.03); }
+    .sos-btn:active { transform: scale(0.97); }
+    .sos-pulsing {
+      animation: sosPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes sosPulse {
+      0%, 100% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0.2), 0 0 48px rgba(244, 63, 94, 0.5); }
+      50% { box-shadow: 0 0 0 28px rgba(244, 63, 94, 0.05), 0 0 68px rgba(244, 63, 94, 0.75); }
+    }
+
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(192, 132, 252, 0.28);
+      border-radius: 999px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background: rgba(192, 132, 252, 0.45);
+    }
+
+    .toast-enter {
+      animation: toastIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .progress-shimmer {
+      background: linear-gradient(90deg, #9333ea 0%, #e879f9 50%, #9333ea 100%);
+      background-size: 200% 100%;
+      animation: shimmer 2.2s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Persistent Galaxy Purple bg_irene background across all 12 pages -->
+  <div class="bg-irene-layer" aria-hidden="true">
+    <canvas id="starfield"></canvas>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell flex min-h-screen w-full">
+    <!-- Desktop Sidebar (All 12 Pages) -->
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col w-72 shrink-0 p-4 sticky top-0 h-screen">
+      <div class="glass-strong rounded-3xl flex flex-col h-full p-4 overflow-hidden">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 pb-4 border-b border-white/10">
+          <button onclick="navigate('chat')" class="w-11 h-11 rounded-2xl orb-core flex items-center justify-center text-white font-bold text-lg shrink-0 cursor-pointer" title="Irene Core">
+            I
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base tracking-tight text-white">IRENE</span>
+              <span id="sidebar-ver" class="text-xs px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/30 text-purple-100 font-mono">v4.3.1</span>
+            </div>
+            <div class="text-xs text-purple-200/75 truncate">Self-Evolving AI • bg_irene</div>
+          </div>
+        </div>
+
+        <!-- 12 Pages Nav -->
+        <div class="text-xs uppercase tracking-wider text-purple-200/60 font-semibold mt-3 mb-2 px-2">12 Pages</div>
+        <nav id="desktop-nav" class="flex-1 overflow-y-auto scrollbar-thin space-y-1 pr-1"></nav>
+
+        <!-- Self-Evolving Auto Upgrade Box -->
+        <div class="mt-3 pt-3 border-t border-white/10">
+          <div class="glass-soft rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-purple-100">Auto-Upgrade Engine</span>
+              <span id="sidebar-xp" class="text-xs font-mono text-fuchsia-300">72%</span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div id="sidebar-xp-bar" class="h-full rounded-full progress-shimmer" style="width: 72%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <button onclick="openEvolveModal()" class="text-xs font-medium text-purple-200 hover:text-white underline-offset-2 hover:underline cursor-pointer">
+                View Logs
+              </button>
+              <button onclick="runEvolutionCycle()" class="irene-btn text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer">
+                Evolve Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 px-3 sm:px-6 pt-3 pb-2">
+        <div class="glass rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="toggleDrawer(true)" class="lg:hidden glass-soft w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 cursor-pointer" aria-label="Open menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="header-page-num" class="text-xs font-mono px-2 py-0.5 rounded-lg bg-purple-500/25 border border-purple-300/30 text-purple-100">01/12</span>
+                <h1 id="header-title" class="text-sm sm:text-base font-bold text-white truncate">Login / Register</h1>
+              </div>
+              <p id="header-subtitle" class="text-xs text-purple-200/75 truncate hidden sm:block">Welcome to Irene • Galaxy Purple bg_irene</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openEvolveModal()" class="glass-soft hover:bg-white/10 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer transition" title="Self-Evolving Auto Upgrade">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="header-ver" class="text-xs font-mono text-purple-100">v4.3.1</span>
+              <span class="hidden sm:inline text-xs text-fuchsia-300 font-medium">Auto-Upgrade</span>
+            </button>
+            <button id="header-user-btn" onclick="navigate('login')" class="glass-soft hover:bg-white/10 px-2.5 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer transition" title="Account / Login">
+              <span id="header-avatar" class="w-6 h-6 rounded-full bg-gradient-to-br from-purple-400 to-fuchsia-500 flex items-center justify-center text-xs font-bold text-white">G</span>
+              <span id="header-username" class="hidden md:inline text-xs text-white font-medium max-w-[110px] truncate">Guest</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Active Page View -->
+      <main id="page-root" class="flex-1 px-3 sm:px-6 py-3 pb-24 lg:pb-8 w-full max-w-6xl mx-auto min-w-0"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-20 p-2.5">
+    <div class="glass-strong rounded-2xl px-2 py-1.5 grid grid-cols-5 gap-1">
+      <button data-mob="chat" onclick="navigate('chat')" class="mob-nav flex flex-col items-center justify-center py-1.5 rounded-xl text-xs text-purple-200 cursor-pointer">
+        <span class="mb-0.5" id="mob-ic-chat"></span><span>Chat</span>
+      </button>
+      <button data-mob="voice" onclick="navigate('voice')" class="mob-nav flex flex-col items-center justify-center py-1.5 rounded-xl text-xs text-purple-200 cursor-pointer">
+        <span class="mb-0.5" id="mob-ic-voice"></span><span>Voice</span>
+      </button>
+      <button data-mob="spam" onclick="navigate('spam')" class="mob-nav flex flex-col items-center justify-center py-1.5 rounded-xl text-xs text-purple-200 cursor-pointer">
+        <span class="mb-0.5" id="mob-ic-spam"></span><span>Spam</span>
+      </button>
+      <button data-mob="sos" onclick="navigate('sos')" class="mob-nav flex flex-col items-center justify-center py-1.5 rounded-xl text-xs text-rose-300 cursor-pointer">
+        <span class="mb-0.5" id="mob-ic-sos"></span><span>SOS</span>
+      </button>
+      <button onclick="toggleDrawer(true)" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-xs text-purple-200 cursor-pointer">
+        <span class="mb-0.5" id="mob-ic-more"></span><span>12 Pages</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Drawer (All 12 Pages) -->
+  <div id="mobile-drawer" class="fixed inset-0 z-40 hidden lg:hidden">
+    <div onclick="toggleDrawer(false)" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <div class="relative w-80 max-w-[86vw] h-full p-3">
+      <div class="glass-strong rounded-3xl h-full flex flex-col p-4 overflow-hidden">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl orb-core flex items-center justify-center font-bold text-white">I</div>
+            <div>
+              <div class="font-bold text-sm text-white">IRENE AI</div>
+              <div class="text-xs text-purple-200/75">All 12 Pages • bg_irene</div>
+            </div>
+          </div>
+          <button onclick="toggleDrawer(false)" class="glass-soft w-8 h-8 rounded-xl flex items-center justify-center text-white cursor-pointer">✕</button>
+        </div>
+        <nav id="mobile-nav" class="flex-1 overflow-y-auto scrollbar-thin space-y-1 mt-3 pr-1"></nav>
+        <div class="pt-3 border-t border-white/10 mt-2">
+          <button onclick="toggleDrawer(false); openEvolveModal();" class="w-full irene-btn py-2.5 rounded-xl text-xs font-semibold cursor-pointer">
+            Self-Evolving Auto Upgrade
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Self-Evolving Auto-Upgrade Modal -->
+  <div id="evolve-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeEvolveModal()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative glass-strong rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden p-5">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl orb-core flex items-center justify-center font-bold text-white shrink-0">I</div>
+          <div>
+            <h2 class="text-base font-bold text-white">Irene Self-Evolving Core</h2>
+            <p class="text-xs text-purple-200/80">Auto-Upgrade Engine • Version <span id="modal-ver" class="font-mono text-fuchsia-300">v4.3.1</span></p>
+          </div>
+        </div>
+        <button onclick="closeEvolveModal()" class="glass-soft w-8 h-8 rounded-xl text-white flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="overflow-y-auto scrollbar-thin space-y-4 py-4 flex-1">
+        <div class="glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-semibold text-white">Automatic Self-Upgrade</div>
+            <div class="text-xs text-purple-200/75">Learns from your spam blocks, chat feedback & habits</div>
+          </div>
+          <button id="auto-upgrade-toggle" onclick="toggleAutoUpgrade()" class="toggle-track on" aria-label="Toggle Auto Upgrade"></button>
+        </div>
+
+        <div class="glass-soft rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-purple-100 font-semibold">Neural Evolution Progress</span>
+            <span id="modal-xp-text" class="font-mono text-fuchsia-300">72 / 100 XP</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="modal-xp-bar" class="h-full rounded-full progress-shimmer" style="width: 72%"></div>
+          </div>
+          <div id="evolve-live-status" class="text-xs text-purple-200/80 min-h-[18px]">Ready for next self-evolution cycle.</div>
+          <button id="evolve-run-btn" onclick="runEvolutionCycle()" class="w-full irene-btn py-2.5 rounded-xl text-xs font-semibold cursor-pointer mt-1">
+            Run Auto-Upgrade & Evolve Now
+          </button>
+        </div>
+
+        <!-- Real Internet OTA Auto-Update Panel -->
+        <div class="glass-soft rounded-2xl p-3.5 space-y-2.5 border border-fuchsia-300/20">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-semibold text-white">Live OTA Auto-Update</div>
+              <div class="text-xs text-purple-200/75">Real HTTPS updates for UI, spam rules &amp; festivals</div>
+            </div>
+            <span id="ota-source-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/30 text-purple-100">Bundled</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="ota-url-input" type="url" placeholder="https://happynesssanket-collab.github.io/irene-ota/version.json" class="irene-input flex-1 rounded-xl px-3 py-2 text-xs min-w-0" />
+            <button onclick="saveOtaUrl()" class="glass-soft hover:bg-white/15 px-3 py-2 rounded-xl text-xs font-semibold text-white shrink-0 cursor-pointer">Save</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-purple-200/80">Auto-check on launch (when online)</span>
+            <button id="ota-autocheck-toggle" onclick="toggleOtaAutoCheck()" class="toggle-track on" aria-label="Toggle OTA Auto Check"></button>
+          </div>
+          <div id="ota-status-box" class="text-xs text-purple-100/85 bg-black/25 rounded-xl px-3 py-2 leading-relaxed">Connected to happynesssanket-collab.github.io/irene-ota/version.json</div>
+          <div class="flex items-center justify-between gap-2 text-xs text-purple-200/65">
+            <span>Last check: <span id="ota-last-checked" class="font-mono">Never</span></span>
+            <span>Active: <span id="ota-active-ver" class="font-mono text-fuchsia-300">v4.3.1</span></span>
+          </div>
+          <div class="flex gap-2 pt-0.5">
+            <button onclick="triggerOtaCheck()" class="flex-1 irene-btn py-2 rounded-xl text-xs font-semibold cursor-pointer">Check OTA Now</button>
+            <button id="ota-rollback-btn" onclick="triggerOtaRollback()" class="hidden glass-soft hover:bg-rose-500/20 px-3 py-2 rounded-xl text-xs font-semibold text-rose-200 cursor-pointer">Reset Bundled</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs uppercase tracking-wider text-purple-200/65 font-semibold mb-2">Recent Evolution Log</div>
+          <div id="evolution-log-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none sm:max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    //  SVG ICONS (Clean inline vector icons — zero external dependencies)
+    // =========================================================================
+    const ICONS = {
+      login: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>',
+      chat: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      voice: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>',
+      auto: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+      spam: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+      news: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>',
+      money: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+      caller: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      blocked: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',
+      sos: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      family: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      record: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>',
+      more: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'
+    };
+
+    const PAGES = [
+      { id: 'login',   num: '01', name: 'Login / Register', subtitle: '1st Page • Account sign in & registration on bg_irene', icon: ICONS.login },
+      { id: 'chat',    num: '02', name: 'Chat',             subtitle: 'Talk to Irene in English or Hinglish — self-learning AI', icon: ICONS.chat },
+      { id: 'voice',   num: '03', name: 'Voice Circle',     subtitle: 'Hands-free voice orb & live family voice circle', icon: ICONS.voice },
+      { id: 'auto',    num: '04', name: 'Auto Answer',      subtitle: 'Smart AI call screening with live simulation', icon: ICONS.auto },
+      { id: 'spam',    num: '05', name: 'Spam',             subtitle: 'Real-time spam shield, scam rules & quick reporting', icon: ICONS.spam },
+      { id: 'news',    num: '06', name: 'News & Festival',  subtitle: 'Daily AI brief, top news & Indian festival wishes', icon: ICONS.news },
+      { id: 'money',   num: '07', name: 'Money',            subtitle: 'Track ₹ spending, budgets, bills & smart savings', icon: ICONS.money },
+      { id: 'caller',  num: '08', name: 'Caller ID',        subtitle: 'Instant +91 number lookup with trust score', icon: ICONS.caller },
+      { id: 'blocked', num: '09', name: 'Blocked History',  subtitle: 'Full audit log of auto-blocked & manual numbers', icon: ICONS.blocked },
+      { id: 'sos',     num: '10', name: 'SOS',              subtitle: '3-second emergency trigger, helplines & medical card', icon: ICONS.sos },
+      { id: 'family',  num: '11', name: 'Family Alert',     subtitle: 'Circle safety status, geo-rules & broadcast alerts', icon: ICONS.family },
+      { id: 'record',  num: '12', name: 'Call Record',      subtitle: 'Recordings player with AI summaries & transcripts', icon: ICONS.record }
+    ];
+
+    // =========================================================================
+    //  INITIAL STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'irene_ai_app_v1';
+
+    function defaultState() {
+      return {
+        currentPage: 'login',
+        authMode: 'login',
+        user: {
+          loggedIn: false,
+          name: 'Aarav',
+          phone: '+91 98201 55410',
+          email: 'aarav@irene.ai',
+          lang: 'Hinglish'
+        },
+        pendingOtp: '',
+        evolution: {
+          major: 4,
+          minor: 3,
+          patch: 1,
+          xp: 72,
+          autoUpgrade: true,
+          logs: [
+            { ver: 'v4.3.1', time: 'Today', note: 'Live GitHub Pages OTA connected (happynesssanket-collab/irene-ota) with SHA-256 & rules.json sync.' },
+            { ver: 'v4.2.0', time: 'Today', note: 'Added Galaxy Purple bg_irene adaptive contrast across all 12 screens.' },
+            { ver: 'v4.1.8', time: 'Yesterday', note: 'Learned new +91-1409 telemarketer spam cluster (accuracy +3.2%).' },
+            { ver: 'v4.1.5', time: '2 days ago', note: 'Upgraded Hinglish Auto-Answer polite delivery greeting script.' }
+          ]
+        },
+        messages: [
+          { id: 1, role: 'irene', time: '12:40 PM', text: 'Namaste! Main Irene hoon — aapki self-evolving AI companion. Aaj kya karein? Spam check karein, Auto-Answer test karein, ya koi festival wish banayein?', liked: false },
+          { id: 2, role: 'irene', time: '12:40 PM', text: 'Tip: Try typing "check money", "spam status", "next festival", "caller id", or "evolve now"!' , liked: false }
+        ],
+        voice: {
+          active: false,
+          mode: 'Talk',
+          wakeWord: true,
+          speed: '1.0x',
+          transcript: 'Tap the glowing orb to start talking with Irene in Voice Circle.',
+          members: [
+            { id: 'm1', name: 'Mom', status: 'Online • Listening', muted: false },
+            { id: 'm2', name: 'Papa', status: 'Available', muted: false },
+            { id: 'm3', name: 'Priya', status: 'In Circle', muted: true },
+            { id: 'm4', name: 'Rohan', status: 'Offline', muted: false }
+          ]
+        },
+        autoAnswer: {
+          enabled: true,
+          rings: 3,
+          mode: 'Smart AI Screen',
+          script: 'Namaste! Abhi call receive nahi kar sakte. Main Irene hoon, unki AI assistant — kripya apna naam aur message batayein.',
+          simActive: false,
+          simStep: 0,
+          simLines: []
+        },
+        spam: {
+          shieldScore: 94,
+          rules: {
+            telemarketer: true,
+            loanScam: true,
+            robocall: true,
+            intlUnknown: true,
+            smsLinks: true
+          },
+          suspects: [
+            { number: '+91 14098 22104', label: 'Instant Loan Desk', category: 'Loan Scam', reports: 412, confidence: 98, status: 'flagged' },
+            { number: '+91 14087 66321', label: 'Credit Card Upgrade', category: 'Telemarketing', reports: 289, confidence: 93, status: 'flagged' },
+            { number: '+91 80055 19200', label: 'KYC Expiry Alert', category: 'KYC Fraud', reports: 634, confidence: 99, status: 'flagged' },
+            { number: '+91 93112 77045', label: 'Fake Courier Hold', category: 'Fake Delivery', reports: 147, confidence: 86, status: 'flagged' }
+          ]
+        },
+        news: {
+          tab: 'news',
+          category: 'All',
+          showSummary: true,
+          bookmarks: ['n1'],
+          reminders: ['f2', 'f4'],
+          items: [
+            { id: 'n1', cat: 'Tech & AI', time: '25m ago', title: 'On-device AI voice shields cut scam call pickup rates across India', summary: 'Smart screening assistants now detect synthetic loan & KYC scripts within 2 seconds of ringing.' },
+            { id: 'n2', cat: 'India', time: '1h ago', title: 'UPI hits a new monthly record with faster voice-assisted payments', summary: 'Small merchants adopt voice confirmation alerts to stop fake payment screenshot scams.' },
+            { id: 'n3', cat: 'Finance', time: '2h ago', title: 'RBI issues fresh guidelines urging users to verify unknown loan apps', summary: 'Always cross-check caller IDs and never share OTPs over voice or WhatsApp calls.' },
+            { id: 'n4', cat: 'Local', time: '3h ago', title: 'Evening skies clear across metro cities for upcoming festival travel', summary: 'Light traffic expected early morning; metro services extending late hours.' }
+          ],
+          festivals: [
+            { id: 'f1', name: "New Year's Day", date: '2027-01-01', tag: 'Celebration', wishEn: 'Wishing you a joyful, bright, and peaceful New Year 2027!', wishHi: 'Naya saal 2027 aapke aur aapke parivaar ke liye khushiyon aur safalta se bhara ho!' },
+            { id: 'f2', name: 'Makar Sankranti / Pongal', date: '2027-01-14', tag: 'Harvest', wishEn: 'May your life soar high like kites and be filled with sweetness & warmth.', wishHi: 'Makar Sankranti ki dher saari shubhkamnayein! Til-gul khao aur meetha-meetha bolo.' },
+            { id: 'f3', name: 'Republic Day', date: '2027-01-26', tag: 'National', wishEn: 'Happy 78th Republic Day! Proud to celebrate unity, courage, and progress.', wishHi: 'Gantantra Diwas ki hardik shubhkamnayein! Jai Hind!' },
+            { id: 'f4', name: 'Maha Shivratri', date: '2027-03-06', tag: 'Spiritual', wishEn: 'May Lord Shiva bless you with inner calm, strength, and clarity.', wishHi: 'Har Har Mahadev! Maha Shivratri par aapko sukh, shanti aur samriddhi mile.' },
+            { id: 'f5', name: 'Holi', date: '2027-03-22', tag: 'Festival of Colors', wishEn: 'Wishing you a vibrant Holi filled with laughter, color, and love!', wishHi: 'Holi hai! Rangon ka yeh tyohar aapki zindagi mein khushiyan hi khushiyan laaye.' },
+            { id: 'f6', name: 'Diwali', date: '2027-10-29', tag: 'Festival of Lights', wishEn: 'May the glow of diyas brighten your home with health and prosperity.', wishHi: 'Shubh Deepawali! Maa Lakshmi aur Ganesh ji ki kripa hamesha bani rahe.' }
+          ]
+        },
+        money: {
+          monthlyBudget: 35000,
+          transactions: [
+            { id: 't1', title: 'Monthly Salary', amount: 68000, type: 'income', cat: 'Salary', date: 'Dec 01' },
+            { id: 't2', title: 'House Rent', amount: 16500, type: 'expense', cat: 'Bills', date: 'Dec 04' },
+            { id: 't3', title: 'Groceries & Sabzi', amount: 3420, type: 'expense', cat: 'Food', date: 'Dec 11' },
+            { id: 't4', title: 'Metro & Auto UPI', amount: 1280, type: 'expense', cat: 'Travel', date: 'Dec 18' },
+            { id: 't5', title: 'Winter Jacket', amount: 2499, type: 'expense', cat: 'Shopping', date: 'Dec 22' },
+            { id: 't6', title: 'Freelance Design', amount: 9500, type: 'income', cat: 'UPI', date: 'Dec 26' }
+          ],
+          bills: [
+            { id: 'b1', name: 'Electricity Bill', amount: 1840, due: 'Jan 03', paid: false },
+            { id: 'b2', name: 'Mobile Recharge (Jio)', amount: 799, due: 'Jan 06', paid: false },
+            { id: 'b3', name: 'Fiber Wi-Fi', amount: 999, due: 'Jan 10', paid: true },
+            { id: 'b4', name: 'Credit Card Auto-Pay', amount: 4250, due: 'Jan 15', paid: false }
+          ]
+        },
+        directory: {
+          '+919820144512': { number: '+91 98201 44512', name: 'Kavita Sharma (Verified)', carrier: 'Jio • Mumbai', score: 96, risk: 'Safe', reports: 0, tags: ['Personal', 'Verified Contact'] },
+          '+911409822104': { number: '+91 14098 22104', name: 'Instant Loan Desk', carrier: 'Telemarketer • Delhi NCR', score: 11, risk: 'High Risk Spam', reports: 412, tags: ['Loan Scam', 'Auto-Block Recommended'] },
+          '+919811088231': { number: '+91 98110 88231', name: 'Delhivery Partner', carrier: 'Airtel • Gurugram', score: 74, risk: 'Caution', reports: 3, tags: ['Delivery', 'Temporary Agent'] },
+          '+918005519200': { number: '+91 80055 19200', name: 'Fake Bank KYC Caller', carrier: 'VOIP • Suspicious', score: 4, risk: 'High Risk Spam', reports: 634, tags: ['KYC Fraud', 'Do Not Share OTP'] },
+          '+919876543210': { number: '+91 98765 43210', name: 'Mom (Family Circle)', carrier: 'Airtel • Home', score: 100, risk: 'Safe', reports: 0, tags: ['Family Priority', 'VIP'] }
+        },
+        callerQuery: '+91 14098 22104',
+        blocked: [
+          { id: 'bl1', number: '+91 80055 19200', label: 'Fake Bank KYC Caller', reason: 'Fraud', by: 'Irene AI', time: 'Today, 11:22 AM' },
+          { id: 'bl2', number: '+91 14087 66321', label: 'Credit Card Upgrade', reason: 'Spam', by: 'Irene AI', time: 'Today, 09:08 AM' },
+          { id: 'bl3', number: '+91 14092 00145', label: 'Property Investment Bot', reason: 'Spam', by: 'Irene AI', time: 'Yesterday, 04:41 PM' },
+          { id: 'bl4', number: '+91 99100 33812', label: 'Unknown Late-Night Caller', reason: 'Manual', by: 'Manual', time: 'Dec 26, 11:52 PM' }
+        ],
+        blockedFilter: 'All',
+        sos: {
+          shakeTrigger: true,
+          autoLocation: true,
+          recordAudio: true,
+          sirenEnabled: false,
+          medical: {
+            bloodGroup: 'O+',
+            allergies: 'None reported',
+            note: 'Notify Mom & Papa immediately if SOS triggers.'
+          }
+        },
+        family: {
+          members: [
+            { id: 'fm1', name: 'Mom', relation: 'Mother', status: 'Safe • Home', battery: 78, distance: '0.2 km', lastSeen: 'Just now', phone: '+91 98765 43210' },
+            { id: 'fm2', name: 'Papa', relation: 'Father', status: 'In Transit', battery: 54, distance: '4.6 km', lastSeen: '3m ago', phone: '+91 98111 22004' },
+            { id: 'fm3', name: 'Priya', relation: 'Sister', status: 'Safe • College', battery: 19, distance: '6.1 km', lastSeen: '8m ago', phone: '+91 98990 77112' },
+            { id: 'fm4', name: 'Rohan', relation: 'Brother', status: 'Check-in Due', battery: 63, distance: '12.4 km', lastSeen: '42m ago', phone: '+91 98204 11890' }
+          ],
+          rules: {
+            arrivedHome: true,
+            lowBattery: true,
+            lateNight: true,
+            spamAlert: true
+          },
+          feed: [
+            { time: '12:55 PM', text: 'Mom reached Home safely (Geo-fence verified).' },
+            { time: '12:18 PM', text: 'Priya battery dropped to 19% — gentle reminder sent.' },
+            { time: '11:22 AM', text: 'Irene blocked a KYC Fraud call before reaching the circle.' }
+          ]
+        },
+        records: {
+          filter: 'All',
+          search: '',
+          playingId: null,
+          progress: 0,
+          speed: 1,
+          expandedId: 'r1',
+          rules: {
+            unknown: true,
+            spam: true,
+            transcribe: true,
+            autoDelete: false
+          },
+          items: [
+            { id: 'r1', caller: 'Delhivery Partner', number: '+91 98110 88231', tag: 'Auto-Answered', duration: '00:48', durSec: 48, date: 'Today, 01:02 PM', bookmarked: true, summary: 'Delivery agent asked to leave the prepaid parcel at the main gate guard desk.', transcript: 'Irene: Namaste! Main Irene hoon. Kripya apna kaam batayein.\nCaller: Madam prepaid parcel tha, gate par guard ko de doon?\nIrene: Ji bilkul, note kar liya hai. Thank you!' },
+            { id: 'r2', caller: 'Mom', number: '+91 98765 43210', tag: 'Important', duration: '03:15', durSec: 195, date: 'Today, 10:14 AM', bookmarked: true, summary: 'Mom confirmed dinner time at 8:30 PM and asked to bring fresh curd.', transcript: 'Mom: Beta shaam ko 8:30 tak aa jana.\nYou: Haan Mom, time par aa jaunga.\nMom: Aur aate waqt dahi le aana.' },
+            { id: 'r3', caller: 'Fake Bank KYC Caller', number: '+91 80055 19200', tag: 'Flagged Spam', duration: '00:26', durSec: 26, date: 'Today, 11:22 AM', bookmarked: false, summary: 'Attempted to collect OTP claiming account KYC expired. Irene cut & blocked automatically.', transcript: 'Caller: Sir aapka KYC expire ho gaya hai, OTP batayein.\nIrene: Security alert detected. Ending call and adding number to Blocked History.' },
+            { id: 'r4', caller: 'Kavita Sharma', number: '+91 98201 44512', tag: 'Important', duration: '01:52', durSec: 112, date: 'Yesterday, 06:40 PM', bookmarked: false, summary: 'Shared meeting notes and confirmed tomorrow 11 AM catch-up.', transcript: 'Kavita: Kal 11 baje design review ready hai?\nYou: Haan, Irene ne reminder set kar diya hai.' }
+          ]
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed);
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizePhone(num) {
+      return String(num || '').replace(/[^\d+]/g, '');
+    }
+
+    function getVersionStr() {
+      const e = state.evolution;
+      return `v${e.major}.${e.minor}.${e.patch}`;
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(msg, tone = 'info') {
+      const c = document.getElementById('toast-container');
+      if (!c) return;
+      const el = document.createElement('div');
+      const dot = tone === 'success' ? 'bg-emerald-400' : tone === 'danger' ? 'bg-rose-400' : 'bg-fuchsia-400';
+      el.className = 'toast-enter pointer-events-auto glass-strong rounded-2xl px-4 py-3 text-xs text-white flex items-center gap-2.5 shadow-xl';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${dot} shrink-0"></span><span>${escapeHtml(msg)}</span>`;
+      c.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    // =========================================================================
+    //  SELF-EVOLVING AUTO-UPGRADE ENGINE
+    // =========================================================================
+    let isEvolving = false;
+    function gainXp(amount, reason) {
+      const e = state.evolution;
+      e.xp += amount;
+      if (e.xp >= 100) {
+        e.xp = e.xp % 100;
+        e.patch += 1;
+        e.logs.unshift({
+          ver: getVersionStr(),
+          time: 'Just now',
+          note: `Auto-evolved from activity: ${reason}`
+        });
+        if (e.logs.length > 14) e.logs.length = 14;
+        if (e.autoUpgrade) {
+          showToast(`Irene auto-upgraded to ${getVersionStr()}!`, 'success');
+        }
+      }
+      saveState();
+      syncChrome();
+    }
+
+    function openEvolveModal() {
+      const modal = document.getElementById('evolve-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderEvolveModal();
+    }
+
+    function closeEvolveModal() {
+      const modal = document.getElementById('evolve-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderEvolveModal() {
+      const e = state.evolution;
+      document.getElementById('modal-ver').textContent = getVersionStr();
+      document.getElementById('modal-xp-text').textContent = `${e.xp} / 100 XP`;
+      document.getElementById('modal-xp-bar').style.width = `${e.xp}%`;
+      const tog = document.getElementById('auto-upgrade-toggle');
+      tog.classList.toggle('on', e.autoUpgrade);
+      document.getElementById('evolution-log-list').innerHTML = e.logs.map(l => `
+        <div class="glass-soft rounded-2xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-mono font-semibold text-fuchsia-300">${escapeHtml(l.ver)}</span>
+            <span class="text-xs text-purple-200/65">${escapeHtml(l.time)}</span>
+          </div>
+          <p class="text-xs text-purple-100/90 leading-relaxed">${escapeHtml(l.note)}</p>
+        </div>
+      `).join('');
+      if (typeof renderOtaPanel === 'function') renderOtaPanel();
+    }
+
+    function toggleAutoUpgrade() {
+      state.evolution.autoUpgrade = !state.evolution.autoUpgrade;
+      saveState();
+      renderEvolveModal();
+      showToast(`Auto-Upgrade turned ${state.evolution.autoUpgrade ? 'ON' : 'OFF'}`);
+    }
+
+    function runEvolutionCycle() {
+      if (isEvolving) return;
+      isEvolving = true;
+      const statusEl = document.getElementById('evolve-live-status');
+      const btn = document.getElementById('evolve-run-btn');
+      const modal = document.getElementById('evolve-modal');
+      if (modal.classList.contains('hidden')) openEvolveModal();
+
+      const steps = [
+        'Scanning call & spam patterns...',
+        'Optimizing Voice Circle latency...',
+        'Updating Auto-Answer Hinglish tone...',
+        'Refreshing Indian festival & news brief...',
+        'Applying self-evolving neural patch...'
+      ];
+      let idx = 0;
+      if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; btn.textContent = 'Evolving...'; }
+
+      const timer = setInterval(() => {
+        if (idx < steps.length) {
+          if (statusEl) statusEl.textContent = steps[idx];
+          idx++;
+        } else {
+          clearInterval(timer);
+          state.evolution.minor += 1;
+          state.evolution.patch = 0;
+          state.evolution.xp = 18;
+          state.spam.shieldScore = Math.min(99, state.spam.shieldScore + 1);
+          const upgrades = [
+            'Refined spam detection heuristic (+1% Shield Score) & tightened Auto-Answer script.',
+            'Learned faster voice intent routing for Chat, SOS & Family Alert commands.',
+            'Improved Money budget anomaly detector & Caller ID risk ranking.'
+          ];
+          state.evolution.logs.unshift({
+            ver: getVersionStr(),
+            time: 'Just now',
+            note: upgrades[state.evolution.minor % upgrades.length]
+          });
+          if (state.evolution.logs.length > 14) state.evolution.logs.length = 14;
+          saveState();
+          syncChrome();
+          renderEvolveModal();
+          if (state.currentPage === 'spam') renderCurrentPage();
+          if (statusEl) statusEl.textContent = `Upgrade complete! Irene is now running ${getVersionStr()}.`;
+          if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.textContent = 'Run Auto-Upgrade & Evolve Now'; }
+          isEvolving = false;
+          showToast(`Irene evolved to ${getVersionStr()}!`, 'success');
+        }
+      }, 480);
+    }
+
+    // =========================================================================
+    //  NAVIGATION & CHROME SYNC
+    // =========================================================================
+    let simTimer = null;
+    let recordTimer = null;
+    let sosCountdownTimer = null;
+    let sosState = { phase: 'idle', countdown: 3, stepIdx: 0 };
+    let wishModalData = null;
+
+    function toggleDrawer(open) {
+      document.getElementById('mobile-drawer').classList.toggle('hidden', !open);
+    }
+
+    function navigate(pageId) {
+      if (!PAGES.some(p => p.id === pageId)) return;
+      state.currentPage = pageId;
+      saveState();
+      toggleDrawer(false);
+      syncChrome();
+      renderCurrentPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildNavHtml() {
+      return PAGES.map(p => {
+        const active = p.id === state.currentPage ? 'active' : 'text-purple-100/80';
+        return `
+          <button onclick="navigate('${p.id}')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-left cursor-pointer ${active}">
+            <span class="shrink-0 opacity-90">${p.icon}</span>
+            <span class="flex-1 text-xs font-medium truncate">${escapeHtml(p.name)}</span>
+            <span class="text-xs font-mono opacity-60">${p.num}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function syncChrome() {
+      const page = PAGES.find(p => p.id === state.currentPage) || PAGES[0];
+      document.getElementById('header-page-num').textContent = `${page.num}/12`;
+      document.getElementById('header-title').textContent = page.name;
+      document.getElementById('header-subtitle').textContent = page.subtitle;
+      const ver = getVersionStr();
+      document.getElementById('sidebar-ver').textContent = ver;
+      document.getElementById('header-ver').textContent = ver;
+      document.getElementById('sidebar-xp').textContent = `${state.evolution.xp}%`;
+      document.getElementById('sidebar-xp-bar').style.width = `${state.evolution.xp}%`;
+
+      const displayName = state.user.loggedIn ? state.user.name : 'Guest';
+      document.getElementById('header-username').textContent = displayName;
+      document.getElementById('header-avatar').textContent = (displayName[0] || 'G').toUpperCase();
+
+      document.getElementById('desktop-nav').innerHTML = buildNavHtml();
+      document.getElementById('mobile-nav').innerHTML = buildNavHtml();
+
+      document.querySelectorAll('.mob-nav').forEach(btn => {
+        const isActive = btn.dataset.mob === state.currentPage;
+        btn.classList.toggle('bg-purple-500/30', isActive);
+        btn.classList.toggle('text-white', isActive);
+      });
+    }
+
+    // =========================================================================
+    //  PAGE 01: LOGIN / REGISTER
+    // =========================================================================
+    function renderLogin() {
+      const isReg = state.authMode === 'register';
+      return `
+        <div class="page-enter flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 min-h-[calc(100vh-140px)] py-2">
+          <!-- Hero Brand Column -->
+          <div class="w-full lg:w-5/12 text-center lg:text-left space-y-4">
+            <div class="inline-flex items-center justify-center lg:justify-start gap-3">
+              <div class="w-16 h-16 rounded-3xl orb-core flex items-center justify-center text-2xl font-bold text-white">I</div>
+              <div class="text-left">
+                <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">IRENE AI</div>
+                <div class="text-xs font-mono text-fuchsia-300">${getVersionStr()} • Self-Evolving</div>
+              </div>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold leading-tight text-white">
+              Aapki Smart Shield, Voice Companion &amp; Safety Hub.
+            </h2>
+            <p class="text-sm text-purple-100/80 leading-relaxed max-w-md mx-auto lg:mx-0">
+              All 12 screens powered by the same Galaxy Purple <span class="font-mono text-fuchsia-200">bg_irene</span> theme — with continuous Auto-Upgrade intelligence.
+            </p>
+            <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto lg:mx-0 pt-1">
+              <div class="glass-soft rounded-2xl p-3 text-center">
+                <div class="text-lg font-bold text-white">12</div>
+                <div class="text-xs text-purple-200/75">AI Pages</div>
+              </div>
+              <div class="glass-soft rounded-2xl p-3 text-center">
+                <div class="text-lg font-bold text-emerald-300">${state.spam.shieldScore}%</div>
+                <div class="text-xs text-purple-200/75">Spam Shield</div>
+              </div>
+              <div class="glass-soft rounded-2xl p-3 text-center">
+                <div class="text-lg font-bold text-fuchsia-300">Auto</div>
+                <div class="text-xs text-purple-200/75">Self-Evolve</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auth Card -->
+          <div class="w-full max-w-md glass-strong rounded-3xl p-5 sm:p-7 space-y-5">
+            ${state.user.loggedIn ? `
+              <div class="glass-soft rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs text-emerald-300 font-semibold">Signed In</div>
+                  <div class="text-sm font-bold text-white truncate">${escapeHtml(state.user.name)}</div>
+                  <div class="text-xs text-purple-200/75 truncate">${escapeHtml(state.user.phone)} • ${escapeHtml(state.user.lang)}</div>
+                </div>
+                <button onclick="logoutUser()" class="glass-soft hover:bg-rose-500/20 text-rose-200 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">Sign Out</button>
+              </div>
+            ` : ''}
+
+            <!-- Segmented Switch -->
+            <div class="grid grid-cols-2 p-1 rounded-2xl bg-black/30 border border-white/10">
+              <button onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${!isReg ? 'irene-btn' : 'text-purple-200 hover:text-white'}">
+                Login
+              </button>
+              <button onclick="setAuthMode('register')" class="py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${isReg ? 'irene-btn' : 'text-purple-200 hover:text-white'}">
+                Register
+              </button>
+            </div>
+
+            ${!isReg ? `
+              <form onsubmit="handleLogin(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs text-purple-200/85 mb-1.5">Mobile Number or Email</label>
+                  <input id="login-id" type="text" required value="${escapeHtml(state.user.phone)}" placeholder="+91 98201 55410" class="irene-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs text-purple-200/85">Password / 4-Digit OTP</label>
+                    <button type="button" onclick="sendMockOtp()" class="text-xs text-fuchsia-300 hover:underline cursor-pointer">Send OTP</button>
+                  </div>
+                  <input id="login-pass" type="password" required placeholder="Enter password or OTP" class="irene-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+                ${state.pendingOtp ? `
+                  <div class="glass-soft rounded-xl px-3 py-2 text-xs text-emerald-200 flex items-center justify-between">
+                    <span>Demo OTP: <strong class="font-mono text-white">${escapeHtml(state.pendingOtp)}</strong></span>
+                    <button type="button" onclick="fillDemoOtp()" class="text-fuchsia-300 underline cursor-pointer">Autofill</button>
+                  </div>
+                ` : ''}
+                <button type="submit" class="w-full irene-btn rounded-xl py-3 text-sm font-semibold cursor-pointer">
+                  Login to Irene
+                </button>
+                <div class="flex items-center justify-between text-xs text-purple-200/75 pt-1">
+                  <span>Naya account banana hai?</span>
+                  <button type="button" onclick="setAuthMode('register')" class="text-fuchsia-300 font-semibold hover:underline cursor-pointer">Register here</button>
+                </div>
+              </form>
+            ` : `
+              <form onsubmit="handleRegister(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs text-purple-200/85 mb-1">Full Name</label>
+                  <input id="reg-name" type="text" required placeholder="e.g. Aarav Verma" value="${escapeHtml(state.user.name)}" class="irene-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-purple-200/85 mb-1">Mobile (+91)</label>
+                    <input id="reg-phone" type="tel" required placeholder="+91 98201 55410" value="${escapeHtml(state.user.phone)}" class="irene-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-purple-200/85 mb-1">Language</label>
+                    <select id="reg-lang" class="irene-input w-full rounded-xl px-3 py-2.5 text-sm">
+                      <option value="Hinglish" ${state.user.lang === 'Hinglish' ? 'selected' : ''}>Hinglish</option>
+                      <option value="English" ${state.user.lang === 'English' ? 'selected' : ''}>English</option>
+                      <option value="Hindi" ${state.user.lang === 'Hindi' ? 'selected' : ''}>Hindi (हिंदी)</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-purple-200/85 mb-1">Email</label>
+                  <input id="reg-email" type="email" required placeholder="you@example.com" value="${escapeHtml(state.user.email)}" class="irene-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs text-purple-200/85 mb-1">Create Password / PIN</label>
+                  <input id="reg-pass" type="password" required minlength="4" placeholder="At least 4 characters" class="irene-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+                <label class="flex items-start gap-2 text-xs text-purple-200/80 pt-1 cursor-pointer">
+                  <input type="checkbox" required checked class="accent-purple-500 mt-0.5" />
+                  <span>Enable Irene Self-Evolving Auto-Upgrade &amp; Spam Shield on this device.</span>
+                </label>
+                <button type="submit" class="w-full irene-btn rounded-xl py-3 text-sm font-semibold cursor-pointer">
+                  Create Account &amp; Enter Irene
+                </button>
+              </form>
+            `}
+
+            <div class="pt-2 border-t border-white/10 text-center">
+              <button onclick="navigate('chat')" class="text-xs text-purple-200/80 hover:text-white underline underline-offset-4 cursor-pointer">
+                Explore as Guest → Jump to Chat
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setAuthMode(mode) { state.authMode = mode; saveState(); renderCurrentPage(); }
+    function sendMockOtp() {
+      state.pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
+      renderCurrentPage();
+      showToast(`Demo OTP generated: ${state.pendingOtp}`, 'success');
+    }
+    function fillDemoOtp() {
+      const inp = document.getElementById('login-pass');
+      if (inp && state.pendingOtp) inp.value = state.pendingOtp;
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('login-id').value.trim();
+      state.user.loggedIn = true;
+      if (id.includes('@')) state.user.email = id; else state.user.phone = id;
+      state.pendingOtp = '';
+      gainXp(10, 'Signed in & synced user preferences');
+      showToast(`Welcome back, ${state.user.name}!`, 'success');
+      navigate('chat');
+    }
+    function handleRegister(e) {
+      e.preventDefault();
+      state.user.loggedIn = true;
+      state.user.name = document.getElementById('reg-name').value.trim() || 'User';
+      state.user.phone = document.getElementById('reg-phone').value.trim();
+      state.user.email = document.getElementById('reg-email').value.trim();
+      state.user.lang = document.getElementById('reg-lang').value;
+      gainXp(20, `Registered new profile for ${state.user.name}`);
+      showToast(`Account created! Welcome to Irene, ${state.user.name}.`, 'success');
+      navigate('chat');
+    }
+    function logoutUser() {
+      state.user.loggedIn = false;
+      saveState(); syncChrome(); renderCurrentPage();
+      showToast('Signed out.');
+    }
+
+    // =========================================================================
+    //  PAGE 02: CHAT
+    // =========================================================================
+    function renderChat() {
+      const chips = ['Spam status?', 'Check my money', 'Next festival?', 'Open Auto Answer', 'SOS help', 'Evolve now'];
+      return `
+        <div class="page-enter flex flex-col h-[calc(100vh-146px)] min-h-[500px] glass rounded-3xl overflow-hidden">
+          <!-- Chat Top Strip -->
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-2xl orb-core flex items-center justify-center text-sm font-bold text-white shrink-0">I</div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white flex items-center gap-2">
+                  Irene Assistant
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                </div>
+                <div class="text-xs text-purple-200/75 truncate">Language: ${escapeHtml(state.user.lang)} • Self-Learning ${getVersionStr()}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="navigate('voice')" class="glass-soft hover:bg-white/10 px-3 py-1.5 rounded-xl text-xs text-white cursor-pointer">Voice</button>
+              <button onclick="clearChat()" class="glass-soft hover:bg-rose-500/20 px-3 py-1.5 rounded-xl text-xs text-purple-200 hover:text-rose-200 cursor-pointer">Clear</button>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div id="chat-messages" class="flex-1 overflow-y-auto scrollbar-thin p-4 space-y-3">
+            ${state.messages.map(m => m.role === 'user' ? `
+              <div class="flex justify-end">
+                <div class="max-w-[82%] irene-btn rounded-2xl rounded-br-md px-4 py-2.5 shadow">
+                  <p class="text-sm leading-relaxed whitespace-pre-line">${escapeHtml(m.text)}</p>
+                  <div class="text-xs text-white/75 text-right mt-1">${escapeHtml(m.time)}</div>
+                </div>
+              </div>
+            ` : `
+              <div class="flex justify-start items-start gap-2.5">
+                <div class="w-7 h-7 rounded-xl orb-core flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5">I</div>
+                <div class="max-w-[84%] glass-soft rounded-2xl rounded-bl-md px-4 py-2.5">
+                  <p class="text-sm text-purple-50 leading-relaxed whitespace-pre-line">${escapeHtml(m.text)}</p>
+                  <div class="flex items-center justify-between gap-3 mt-1.5">
+                    <span class="text-xs text-purple-200/65">${escapeHtml(m.time)}</span>
+                    <div class="flex items-center gap-2">
+                      ${m.action ? `<button onclick="navigate('${escapeHtml(m.action.page)}')" class="text-xs font-semibold text-fuchsia-300 hover:underline cursor-pointer">${escapeHtml(m.action.label)} →</button>` : ''}
+                      <button onclick="likeMessage(${m.id})" class="text-xs px-2 py-0.5 rounded-lg border ${m.liked ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200' : 'border-white/15 text-purple-200 hover:text-white'} cursor-pointer">
+                        ${m.liked ? 'Learned ✓' : 'Teach +XP'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Suggestion Chips -->
+          <div class="px-4 py-2 flex items-center gap-2 overflow-x-auto scrollbar-thin border-t border-white/10">
+            ${chips.map(c => `<button onclick="sendChatQuick('${escapeHtml(c)}')" class="glass-soft hover:bg-purple-500/25 whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-purple-100 cursor-pointer shrink-0 transition">${escapeHtml(c)}</button>`).join('')}
+          </div>
+
+          <!-- Composer -->
+          <form onsubmit="handleChatSubmit(event)" class="p-3 border-t border-white/10 flex items-center gap-2">
+            <button type="button" onclick="simulateVoiceChatInput()" class="glass-soft hover:bg-purple-500/25 w-10 h-10 rounded-xl flex items-center justify-center text-fuchsia-200 shrink-0 cursor-pointer" title="Voice Input Demo">
+              ${ICONS.voice}
+            </button>
+            <input id="chat-input" type="text" placeholder="Ask Irene anything in English or Hinglish..." class="irene-input flex-1 rounded-xl px-4 py-2.5 text-sm min-w-0" />
+            <button type="submit" class="irene-btn px-4 h-10 rounded-xl text-xs font-semibold shrink-0 cursor-pointer">Send</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function generateIreneReply(raw) {
+      const q = raw.toLowerCase();
+      if (q.includes('evolve') || q.includes('upgrade')) {
+        setTimeout(() => runEvolutionCycle(), 350);
+        return { text: `Abhi self-evolution cycle start kar rahi hoon! Current version ${getVersionStr()} se next upgrade run ho raha hai.` };
+      }
+      if (q.includes('spam') || q.includes('scam') || q.includes('block')) {
+        return { text: `Aapka Spam Shield ${state.spam.shieldScore}% active hai. Abhi tak ${state.blocked.length} numbers blocked hain aur ${state.spam.suspects.length} suspicious callers flagged hain.`, action: { page: 'spam', label: 'Open Spam' } };
+      }
+      if (q.includes('money') || q.includes('paisa') || q.includes('spend') || q.includes('budget')) {
+        const inc = state.money.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+        const exp = state.money.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+        return { text: `Total Income: ₹${inc.toLocaleString('en-IN')}\nTotal Spend: ₹${exp.toLocaleString('en-IN')}\nNet Balance: ₹${(inc - exp).toLocaleString('en-IN')}\nSab budget ke andar hai!`, action: { page: 'money', label: 'Open Money' } };
+      }
+      if (q.includes('festival') || q.includes('holi') || q.includes('diwali') || q.includes('news')) {
+        const nextF = state.news.festivals[0];
+        return { text: `Agla festival: ${nextF.name} (${nextF.date}). Main aapke liye English ya Hinglish mein wishes bhi draft kar sakti hoon!`, action: { page: 'news', label: 'News & Festival' } };
+      }
+      if (q.includes('auto') || q.includes('answer')) {
+        return { text: `Auto Answer abhi ${state.autoAnswer.enabled ? 'ON' : 'OFF'} hai (${state.autoAnswer.mode}, ${state.autoAnswer.rings} rings ke baad). Aap live call simulation bhi chala sakte ho.`, action: { page: 'auto', label: 'Auto Answer' } };
+      }
+      if (q.includes('sos') || q.includes('emergency') || q.includes('help')) {
+        return { text: 'Safety first! SOS page par 3-second cancelable emergency trigger, 112/100/108/1091/1930 helplines aur aapka medical card ready hai.', action: { page: 'sos', label: 'Open SOS' } };
+      }
+      if (q.includes('caller') || q.includes('lookup') || q.includes('number')) {
+        return { text: 'Koi bhi +91 number check karne ke liye Caller ID open karo — main instant trust score aur spam history dikhaungi.', action: { page: 'caller', label: 'Caller ID' } };
+      }
+      if (q.includes('family') || q.includes('mom') || q.includes('papa')) {
+        return { text: `Family Circle mein ${state.family.members.length} members connected hain. ${state.family.members[0].name} abhi "${state.family.members[0].status}" par hain.`, action: { page: 'family', label: 'Family Alert' } };
+      }
+      if (q.includes('record')) {
+        return { text: `Aapke paas ${state.records.items.length} call recordings hain with AI summaries & transcripts.`, action: { page: 'record', label: 'Call Record' } };
+      }
+      return { text: `Samajh gayi ${state.user.name}! "${raw}" — isko apne memory graph mein note kar liya hai (${getVersionStr()}). Chaaho to Chat ke "Teach +XP" button se mujhe aur smart bana sakte ho.` };
+    }
+
+    function sendChatQuick(txt) {
+      const inp = document.getElementById('chat-input');
+      if (inp) inp.value = txt;
+      pushChatMessage(txt);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      pushChatMessage(txt);
+    }
+
+    function pushChatMessage(txt) {
+      const nextId = state.messages.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+      state.messages.push({ id: nextId, role: 'user', time: nowTime(), text: txt });
+      const reply = generateIreneReply(txt);
+      state.messages.push({ id: nextId + 1, role: 'irene', time: nowTime(), text: reply.text, action: reply.action, liked: false });
+      gainXp(6, 'Learned conversational pattern from Chat');
+      renderCurrentPage();
+      const box = document.getElementById('chat-messages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function simulateVoiceChatInput() {
+      const samples = ['Check my money', 'Spam status?', 'Next festival?', 'Open Auto Answer'];
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      showToast(`Heard voice: "${pick}"`);
+      pushChatMessage(pick);
+    }
+
+    function likeMessage(id) {
+      const m = state.messages.find(x => x.id === id);
+      if (!m || m.liked) return;
+      m.liked = true;
+      gainXp(12, 'Positive feedback reinforced response quality');
+      renderCurrentPage();
+      showToast('+12 XP! Irene learned from your feedback.', 'success');
+    }
+
+    function clearChat() {
+      state.messages = [{ id: 1, role: 'irene', time: nowTime(), text: 'Chat clear kar di hai! Main ready hoon — boliye kya help chahiye?', liked: false }];
+      saveState(); renderCurrentPage();
+    }
+
+    // =========================================================================
+    //  PAGE 03: VOICE CIRCLE
+    // =========================================================================
+    function renderVoice() {
+      const v = state.voice;
+      const modes = ['Talk', 'Listen', 'Translate', 'Companion'];
+      return `
+        <div class="page-enter grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 glass rounded-3xl p-6 flex flex-col items-center justify-between text-center min-h-[420px] ${v.active ? 'voice-active' : ''}">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${modes.map(m => `<button onclick="setVoiceMode('${m}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition ${v.mode === m ? 'irene-btn' : 'glass-soft text-purple-100 hover:bg-white/10'}">${m}</button>`).join('')}
+            </div>
+
+            <!-- Cosmic Orb -->
+            <div class="relative my-8 flex items-center justify-center">
+              <div class="orb-ring orb-ring-1 w-44 h-44" style="inset:-18px"></div>
+              <div class="orb-ring orb-ring-2 w-44 h-44" style="inset:-18px"></div>
+              <div class="orb-ring orb-ring-3 w-44 h-44" style="inset:-18px"></div>
+              <button onclick="toggleVoiceSession()" class="relative w-36 h-36 rounded-full orb-core flex flex-col items-center justify-center text-white cursor-pointer transition hover:scale-105">
+                <span class="scale-150 mb-2">${ICONS.voice}</span>
+                <span class="text-xs font-bold tracking-wide uppercase">${v.active ? 'Stop' : 'Start'}</span>
+              </button>
+            </div>
+
+            <!-- Live Waveform -->
+            <div class="flex items-center justify-center gap-1.5 h-10 mb-3">
+              ${[0,1,2,3,4,5,6,7,8].map(i => `<div class="wave-bar" style="height:${v.active ? 22 + (i % 3) * 8 : 8}px; animation-delay:${i * 0.08}s"></div>`).join('')}
+            </div>
+
+            <div class="glass-soft rounded-2xl p-3.5 w-full max-w-md">
+              <div class="text-xs text-fuchsia-300 font-semibold mb-1">${v.active ? `Live • ${v.mode} Mode` : 'Standby'}</div>
+              <p class="text-xs text-purple-100/90 leading-relaxed">${escapeHtml(v.transcript)}</p>
+            </div>
+          </div>
+
+          <!-- Voice Circle Members & Settings -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="glass rounded-3xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white">Voice Circle Members</h2>
+                <span class="text-xs text-purple-200/75">${v.members.length} linked</span>
+              </div>
+              <div class="space-y-2.5">
+                ${v.members.map(mem => `
+                  <div class="glass-soft rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold text-white shrink-0">${escapeHtml(mem.name[0])}</div>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white truncate">${escapeHtml(mem.name)}</div>
+                        <div class="text-xs text-purple-200/70 truncate">${escapeHtml(mem.status)}</div>
+                      </div>
+                    </div>
+                    <button onclick="toggleCircleMute('${mem.id}')" class="px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer ${mem.muted ? 'bg-rose-500/20 text-rose-200 border border-rose-400/30' : 'glass-soft text-emerald-200'}">
+                      ${mem.muted ? 'Muted' : 'Active'}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="glass rounded-3xl p-5 space-y-3">
+              <h2 class="text-sm font-bold text-white">Voice Settings</h2>
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold text-white">Wake Word ("Hey Irene")</div>
+                  <div class="text-xs text-purple-200/70">Hands-free activation</div>
+                </div>
+                <button onclick="toggleWakeWord()" class="toggle-track ${v.wakeWord ? 'on' : ''}"></button>
+              </div>
+              <div class="pt-2 border-t border-white/10">
+                <div class="text-xs text-purple-200/80 mb-2">Voice Speed</div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${['0.9x', '1.0x', '1.25x'].map(sp => `<button onclick="setVoiceSpeed('${sp}')" class="py-1.5 rounded-xl text-xs font-mono cursor-pointer ${v.speed === sp ? 'irene-btn' : 'glass-soft text-purple-100'}">${sp}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setVoiceMode(mode) {
+      state.voice.mode = mode;
+      state.voice.transcript = mode === 'Translate'
+        ? 'Live EN ↔ HI translation ready. Speak anything!'
+        : `Switched to ${mode} mode. Tap the orb to speak.`;
+      saveState(); renderCurrentPage();
+    }
+    function toggleVoiceSession() {
+      state.voice.active = !state.voice.active;
+      state.voice.transcript = state.voice.active
+        ? `"Hey Irene, tell Mom I will reach home by 8:30 PM." — Listening cleanly...`
+        : 'Session paused. Tap orb to resume Voice Circle.';
+      if (state.voice.active) gainXp(5, 'Trained Voice Circle acoustic filter');
+      saveState(); renderCurrentPage();
+    }
+    function toggleCircleMute(id) {
+      const m = state.voice.members.find(x => x.id === id);
+      if (m) m.muted = !m.muted;
+      saveState(); renderCurrentPage();
+    }
+    function toggleWakeWord() { state.voice.wakeWord = !state.voice.wakeWord; saveState(); renderCurrentPage(); }
+    function setVoiceSpeed(sp) { state.voice.speed = sp; saveState(); renderCurrentPage(); }
+
+    // =========================================================================
+    //  PAGE 04: AUTO ANSWER
+    // =========================================================================
+    function renderAutoAnswer() {
+      const a = state.autoAnswer;
+      const modes = ['Smart AI Screen', 'Polite Busy', 'Meeting Mode', 'Delivery Helper', 'Family Priority'];
+      return `
+        <div class="page-enter grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="glass rounded-3xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-base font-bold text-white">AI Auto Answer Shield</h2>
+                  <p class="text-xs text-purple-200/75">Irene picks up unknown or busy calls &amp; screens callers politely.</p>
+                </div>
+                <button onclick="toggleAutoAnswer()" class="toggle-track ${a.enabled ? 'on' : ''}"></button>
+              </div>
+
+              <div>
+                <div class="text-xs text-purple-200/80 mb-2">Screening Mode</div>
+                <div class="flex flex-wrap gap-2">
+                  ${modes.map(m => `<button onclick="setAutoMode('${m}')" class="px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer ${a.mode === m ? 'irene-btn' : 'glass-soft text-purple-100 hover:bg-white/10'}">${m}</button>`).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-xs text-purple-200/80 mb-2">Pick up after</div>
+                <div class="grid grid-cols-4 gap-2">
+                  ${[2, 3, 5, 0].map(r => `<button onclick="setAutoRings(${r})" class="py-2 rounded-xl text-xs font-medium cursor-pointer ${a.rings === r ? 'irene-btn' : 'glass-soft text-purple-100'}">${r === 0 ? 'Instant' : r + ' rings'}</button>`).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-purple-200/80">Irene Greeting Script</label>
+                  <button onclick="loadHinglishScript()" class="text-xs text-fuchsia-300 hover:underline cursor-pointer">Reset Hinglish</button>
+                </div>
+                <textarea id="auto-script" rows="3" class="irene-input w-full rounded-xl px-3.5 py-2.5 text-sm">${escapeHtml(a.script)}</textarea>
+                <div class="flex justify-end mt-2">
+                  <button onclick="saveAutoScript()" class="irene-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Save Script</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Simulation -->
+          <div class="lg:col-span-5 glass rounded-3xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white">Live Call Simulation</h2>
+                <span class="text-xs px-2 py-0.5 rounded-full ${a.simActive ? 'bg-emerald-500/20 text-emerald-200' : 'bg-white/10 text-purple-200'}">${a.simActive ? 'Screening Live' : 'Ready'}</span>
+              </div>
+              <div class="glass-soft rounded-2xl p-3.5 min-h-[210px] space-y-2.5 text-xs">
+                ${a.simLines.length === 0 ? `
+                  <div class="text-purple-200/70 leading-relaxed">Tap below to watch Irene auto-answer an incoming unknown caller, transcribe live, and offer one-tap actions.</div>
+                ` : a.simLines.map(line => `
+                  <div class="p-2.5 rounded-xl ${line.who === 'Irene' ? 'bg-purple-500/20 border border-purple-300/25 text-white' : 'bg-white/5 text-purple-100'}">
+                    <span class="font-bold text-fuchsia-300">${escapeHtml(line.who)}:</span> ${escapeHtml(line.text)}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="startAutoSim()" class="flex-1 irene-btn py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Simulate Incoming Call</button>
+              <button onclick="navigate('record')" class="glass-soft hover:bg-white/10 px-3.5 py-2.5 rounded-xl text-xs text-white cursor-pointer">Records</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAutoAnswer() { state.autoAnswer.enabled = !state.autoAnswer.enabled; saveState(); renderCurrentPage(); showToast(`Auto Answer ${state.autoAnswer.enabled ? 'ON' : 'OFF'}`); }
+    function setAutoMode(m) { state.autoAnswer.mode = m; saveState(); renderCurrentPage(); }
+    function setAutoRings(r) { state.autoAnswer.rings = r; saveState(); renderCurrentPage(); }
+    function loadHinglishScript() {
+      state.autoAnswer.script = 'Namaste! Abhi call receive nahi kar sakte. Main Irene hoon, unki AI assistant — kripya apna naam aur message batayein.';
+      saveState(); renderCurrentPage();
+    }
+    function saveAutoScript() {
+      const el = document.getElementById('auto-script');
+      if (el) state.autoAnswer.script = el.value.trim();
+      gainXp(6, 'Customized Auto-Answer greeting script');
+      renderCurrentPage();
+      showToast('Auto-Answer script saved!', 'success');
+    }
+    function startAutoSim() {
+      if (simTimer) clearInterval(simTimer);
+      state.autoAnswer.simActive = true;
+      state.autoAnswer.simLines = [{ who: 'System', text: 'Incoming call from +91 98110 88231 (Unknown Agent)...' }];
+      renderCurrentPage();
+      const script = [
+        { who: 'Irene', text: state.autoAnswer.script },
+        { who: 'Caller', text: 'Hi, courier delivery hai. Gate par guard ke paas rakh doon?' },
+        { who: 'Irene', text: 'Ji zaroor, maine note kar liya hai. Thank you for calling!' }
+      ];
+      let i = 0;
+      simTimer = setInterval(() => {
+        if (i < script.length) {
+          state.autoAnswer.simLines.push(script[i++]);
+          renderCurrentPage();
+        } else {
+          clearInterval(simTimer);
+          state.autoAnswer.simActive = false;
+          gainXp(8, 'Completed Auto-Answer screening simulation');
+          renderCurrentPage();
+          showToast('Call screened & saved to Call Record.', 'success');
+        }
+      }, 950);
+    }
+
+    // =========================================================================
+    //  PAGE 05: SPAM
+    // =========================================================================
+    function renderSpam() {
+      const s = state.spam;
+      const ruleMeta = [
+        ['telemarketer', 'Telemarketers (140-xxx)', 'Auto-block promotional sales lines'],
+        ['loanScam', 'Instant Loan / Recovery Scams', 'High-risk financial harassment shield'],
+        ['robocall', 'AI Robocalls & IVR Spam', 'Detects synthetic voice scripts in 2s'],
+        ['intlUnknown', 'Unknown International Numbers', 'Blocks suspicious +44/+92/+1 spoof rings'],
+        ['smsLinks', 'Phishing & KYC SMS Links', 'Flags fake bank & lottery links']
+      ];
+      return `
+        <div class="page-enter space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="glass rounded-3xl p-5 flex items-center gap-4">
+              <div class="w-20 h-20 rounded-full flex items-center justify-center shrink-0" style="background: conic-gradient(#34d399 ${s.shieldScore * 3.6}deg, rgba(255,255,255,0.12) 0deg);">
+                <div class="w-16 h-16 rounded-full bg-[#130629] flex flex-col items-center justify-center">
+                  <span class="text-lg font-bold text-emerald-300">${s.shieldScore}%</span>
+                </div>
+              </div>
+              <div>
+                <h2 class="text-sm font-bold text-white">AI Spam Shield</h2>
+                <p class="text-xs text-purple-200/75 mt-0.5">Self-evolving neural filter active (${getVersionStr()})</p>
+                <div class="text-xs text-emerald-300 mt-1 font-medium">${state.blocked.length} threats blocked</div>
+              </div>
+            </div>
+
+            <form onsubmit="handleReportSpam(event)" class="md:col-span-2 glass rounded-3xl p-5 space-y-3">
+              <div class="text-sm font-bold text-white">Quick Report &amp; Block Spam Number</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input id="spam-num" type="tel" required placeholder="+91 14099 12345" class="irene-input rounded-xl px-3.5 py-2 text-sm" />
+                <input id="spam-label" type="text" required placeholder="Reason (e.g. Loan Call)" class="irene-input rounded-xl px-3.5 py-2 text-sm" />
+                <button type="submit" class="irene-btn rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Block &amp; Train Irene</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Rules -->
+            <div class="lg:col-span-5 glass rounded-3xl p-5 space-y-3">
+              <h2 class="text-sm font-bold text-white">Auto-Block Rules</h2>
+              ${ruleMeta.map(([key, title, desc]) => `
+                <div class="glass-soft rounded-2xl p-3 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-white truncate">${title}</div>
+                    <div class="text-xs text-purple-200/70 truncate">${desc}</div>
+                  </div>
+                  <button onclick="toggleSpamRule('${key}')" class="toggle-track ${s.rules[key] ? 'on' : ''}"></button>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Flagged Queue -->
+            <div class="lg:col-span-7 glass rounded-3xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white">Suspected Spam Queue</h2>
+                <button onclick="navigate('blocked')" class="text-xs text-fuchsia-300 hover:underline cursor-pointer">Blocked History →</button>
+              </div>
+              <div class="space-y-2.5">
+                ${s.suspects.length === 0 ? `<div class="glass-soft rounded-2xl p-5 text-center text-xs text-purple-200/75">All clean! Zero unreviewed spam threats.</div>` :
+                s.suspects.map((item, idx) => `
+                  <div class="glass-soft rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-semibold text-white">${escapeHtml(item.label)}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30">${escapeHtml(item.category)}</span>
+                      </div>
+                      <div class="text-xs text-purple-200/75 font-mono mt-0.5">${escapeHtml(item.number)} • ${item.reports} reports • ${item.confidence}% spam</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button onclick="blockSuspect(${idx})" class="px-3 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/35 text-xs font-semibold text-rose-100 cursor-pointer">Block</button>
+                      <button onclick="markSuspectSafe(${idx})" class="glass-soft hover:bg-emerald-500/20 px-3 py-1.5 rounded-xl text-xs text-emerald-200 cursor-pointer">Safe</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSpamRule(key) { state.spam.rules[key] = !state.spam.rules[key]; saveState(); renderCurrentPage(); }
+    function handleReportSpam(e) {
+      e.preventDefault();
+      const num = document.getElementById('spam-num').value.trim();
+      const label = document.getElementById('spam-label').value.trim();
+      state.blocked.unshift({ id: 'bl' + Date.now(), number: num, label, reason: 'Spam', by: 'Manual', time: 'Just now' });
+      state.directory[normalizePhone(num)] = { number: num, name: label, carrier: 'Reported by You', score: 5, risk: 'High Risk Spam', reports: 1, tags: ['User Blocked', 'Spam'] };
+      state.spam.shieldScore = Math.min(99, state.spam.shieldScore + 1);
+      gainXp(10, `Learned spam signature for ${num}`);
+      renderCurrentPage();
+      showToast(`Blocked ${num} & added to Blocked History!`, 'success');
+    }
+    function blockSuspect(idx) {
+      const item = state.spam.suspects.splice(idx, 1)[0];
+      if (!item) return;
+      state.blocked.unshift({ id: 'bl' + Date.now(), number: item.number, label: item.label, reason: item.category.includes('KYC') || item.category.includes('Fraud') ? 'Fraud' : 'Spam', by: 'Irene AI', time: 'Just now' });
+      gainXp(8, `Blocked ${item.label}`);
+      renderCurrentPage();
+      showToast(`${item.number} moved to Blocked History.`, 'success');
+    }
+    function markSuspectSafe(idx) {
+      const item = state.spam.suspects.splice(idx, 1)[0];
+      if (!item) return;
+      saveState(); renderCurrentPage();
+      showToast(`Marked ${item.number} as safe.`);
+    }
+
+    // =========================================================================
+    //  PAGE 06: NEWS & FESTIVAL
+    // =========================================================================
+    function renderNews() {
+      const n = state.news;
+      const cats = ['All', 'Tech & AI', 'India', 'Finance', 'Local'];
+      const filtered = n.items.filter(it => n.category === 'All' || it.cat === n.category);
+      const today = new Date();
+
+      return `
+        <div class="page-enter space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-2xl bg-black/30 border border-white/10">
+              <button onclick="setNewsTab('news')" class="px-4 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${n.tab === 'news' ? 'irene-btn' : 'text-purple-200'}">Top News</button>
+              <button onclick="setNewsTab('festival')" class="px-4 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${n.tab === 'festival' ? 'irene-btn' : 'text-purple-200'}">Festivals (India)</button>
+            </div>
+            ${n.tab === 'news' ? `
+              <label class="flex items-center gap-2 text-xs text-purple-100 glass-soft px-3 py-1.5 rounded-xl cursor-pointer">
+                <span>AI 1-Line Summary</span>
+                <button type="button" onclick="toggleNewsSummary()" class="toggle-track ${n.showSummary ? 'on' : ''}" style="transform:scale(0.85)"></button>
+              </label>
+            ` : ''}
+          </div>
+
+          ${n.tab === 'news' ? `
+            <div class="flex gap-2 overflow-x-auto scrollbar-thin pb-1">
+              ${cats.map(c => `<button onclick="setNewsCat('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer ${n.category === c ? 'irene-btn' : 'glass-soft text-purple-100'}">${c}</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.map(it => {
+                const saved = n.bookmarks.includes(it.id);
+                return `
+                  <article class="glass rounded-3xl p-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/25 text-purple-100">${escapeHtml(it.cat)}</span>
+                        <span class="text-xs text-purple-200/70">${escapeHtml(it.time)}</span>
+                      </div>
+                      <h3 class="text-sm font-bold text-white leading-snug">${escapeHtml(it.title)}</h3>
+                      ${n.showSummary ? `<p class="text-xs text-purple-100/80 leading-relaxed">${escapeHtml(it.summary)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+                      <button onclick="toggleBookmark('${it.id}')" class="px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer ${saved ? 'bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-300/35' : 'glass-soft text-purple-100'}">${saved ? 'Saved ★' : 'Bookmark'}</button>
+                    </div>
+                  </article>`;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${n.festivals.map(f => {
+                const days = Math.max(0, Math.ceil((new Date(f.date) - today) / (1000 * 60 * 60 * 24)));
+                const rem = n.reminders.includes(f.id);
+                return `
+                  <div class="glass rounded-3xl p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-300/30 text-fuchsia-200">${escapeHtml(f.tag)}</span>
+                        <span class="text-xs font-mono text-emerald-300">${days}d left</span>
+                      </div>
+                      <h3 class="text-base font-bold text-white">${escapeHtml(f.name)}</h3>
+                      <div class="text-xs text-purple-200/75">${escapeHtml(f.date)}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button onclick="toggleFestReminder('${f.id}')" class="flex-1 py-2 rounded-xl text-xs font-semibold cursor-pointer ${rem ? 'bg-emerald-500/20 border border-emerald-400/35 text-emerald-200' : 'glass-soft text-purple-100'}">${rem ? 'Reminder Set ✓' : 'Remind Me'}</button>
+                      <button onclick="previewWish('${f.id}')" class="irene-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">Wishes</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+            ${wishModalData ? `
+              <div class="glass-strong rounded-3xl p-5 space-y-3 border border-fuchsia-300/40">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-white">AI Wishes for ${escapeHtml(wishModalData.name)}</h3>
+                  <button onclick="wishModalData=null; renderCurrentPage()" class="text-xs text-purple-200 hover:text-white cursor-pointer">Close ✕</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div class="glass-soft rounded-2xl p-3 space-y-2">
+                    <div class="text-xs font-semibold text-fuchsia-300">English</div>
+                    <p class="text-xs text-white leading-relaxed">${escapeHtml(wishModalData.wishEn)}</p>
+                    <button onclick="copyWish('${escapeHtml(wishModalData.id)}','en')" class="text-xs text-purple-200 underline cursor-pointer">Copy Wish</button>
+                  </div>
+                  <div class="glass-soft rounded-2xl p-3 space-y-2">
+                    <div class="text-xs font-semibold text-fuchsia-300">Hinglish</div>
+                    <p class="text-xs text-white leading-relaxed">${escapeHtml(wishModalData.wishHi)}</p>
+                    <button onclick="copyWish('${escapeHtml(wishModalData.id)}','hi')" class="text-xs text-purple-200 underline cursor-pointer">Copy Wish</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          `}
+        </div>
+      `;
+    }
+
+    function setNewsTab(t) { state.news.tab = t; saveState(); renderCurrentPage(); }
+    function setNewsCat(c) { state.news.category = c; saveState(); renderCurrentPage(); }
+    function toggleNewsSummary() { state.news.showSummary = !state.news.showSummary; saveState(); renderCurrentPage(); }
+    function toggleBookmark(id) {
+      const i = state.news.bookmarks.indexOf(id);
+      if (i >= 0) state.news.bookmarks.splice(i, 1); else state.news.bookmarks.push(id);
+      saveState(); renderCurrentPage();
+    }
+    function toggleFestReminder(id) {
+      const i = state.news.reminders.indexOf(id);
+      if (i >= 0) state.news.reminders.splice(i, 1); else state.news.reminders.push(id);
+      saveState(); renderCurrentPage(); showToast('Festival reminder updated!');
+    }
+    function previewWish(id) {
+      wishModalData = state.news.festivals.find(x => x.id === id) || null;
+      gainXp(4, 'Drafted bilingual festival greeting');
+      renderCurrentPage();
+    }
+    function copyWish(id, lang) {
+      const f = state.news.festivals.find(x => x.id === id);
+      if (!f) return;
+      copyText(lang === 'hi' ? f.wishHi : f.wishEn);
+    }
+    function copyText(txt) {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      showToast('Copied to clipboard!', 'success');
+    }
+
+    // =========================================================================
+    //  PAGE 07: MONEY
+    // =========================================================================
+    function renderMoney() {
+      const m = state.money;
+      const income = m.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+      const expense = m.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+      const balance = income - expense;
+      const budgetPct = Math.min(100, Math.round((expense / m.monthlyBudget) * 100));
+
+      const catTotals = {};
+      m.transactions.filter(t => t.type === 'expense').forEach(t => {
+        catTotals[t.cat] = (catTotals[t.cat] || 0) + t.amount;
+      });
+      const maxCat = Math.max(1, ...Object.values(catTotals));
+
+      return `
+        <div class="page-enter space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="glass-strong rounded-3xl p-5">
+              <div class="text-xs text-purple-200/80">Net Balance</div>
+              <div class="text-2xl font-extrabold text-white mt-1 font-mono">₹${balance.toLocaleString('en-IN')}</div>
+              <div class="text-xs text-emerald-300 mt-1">Budget used: ${budgetPct}%</div>
+            </div>
+            <div class="glass rounded-3xl p-5">
+              <div class="text-xs text-purple-200/80">Total Income</div>
+              <div class="text-2xl font-bold text-emerald-300 mt-1 font-mono">+₹${income.toLocaleString('en-IN')}</div>
+              <div class="text-xs text-purple-200/70 mt-1">Salary &amp; UPI credits</div>
+            </div>
+            <div class="glass rounded-3xl p-5">
+              <div class="text-xs text-purple-200/80">Total Spent</div>
+              <div class="text-2xl font-bold text-rose-300 mt-1 font-mono">-₹${expense.toLocaleString('en-IN')}</div>
+              <div class="h-1.5 w-full rounded-full bg-white/10 mt-2 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-purple-400 to-rose-400" style="width:${budgetPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Add Tx & Category Bars -->
+            <div class="lg:col-span-5 space-y-4">
+              <form onsubmit="handleAddTransaction(event)" class="glass rounded-3xl p-5 space-y-3">
+                <h2 class="text-sm font-bold text-white">Quick Add Transaction</h2>
+                <input id="tx-title" type="text" required placeholder="e.g. Coffee, Uber, Freelance" class="irene-input w-full rounded-xl px-3.5 py-2 text-sm" />
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input id="tx-amount" type="number" required min="1" placeholder="Amount ₹" class="irene-input rounded-xl px-3.5 py-2 text-sm" />
+                  <select id="tx-type" class="irene-input rounded-xl px-3 py-2 text-sm">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                  </select>
+                </div>
+                <select id="tx-cat" class="irene-input w-full rounded-xl px-3 py-2 text-sm">
+                  <option value="Food">Food</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Salary">Salary</option>
+                </select>
+                <button type="submit" class="w-full irene-btn py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Add Entry</button>
+              </form>
+
+              <div class="glass rounded-3xl p-5 space-y-3">
+                <h2 class="text-sm font-bold text-white">Spending Breakdown</h2>
+                ${Object.entries(catTotals).map(([cat, amt]) => `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                      <span class="text-purple-100">${escapeHtml(cat)}</span>
+                      <span class="font-mono text-purple-200">₹${amt.toLocaleString('en-IN')}</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                      <div class="h-full rounded-full bg-gradient-to-r from-purple-400 to-fuchsia-400" style="width:${Math.round((amt / maxCat) * 100)}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Transactions & Bills -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="glass rounded-3xl p-5 space-y-3">
+                <h2 class="text-sm font-bold text-white">Recent Transactions</h2>
+                <div class="space-y-2 max-h-72 overflow-y-auto scrollbar-thin pr-1">
+                  ${m.transactions.map(t => `
+                    <div class="glass-soft rounded-2xl p-3 flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white truncate">${escapeHtml(t.title)}</div>
+                        <div class="text-xs text-purple-200/70">${escapeHtml(t.cat)} • ${escapeHtml(t.date)}</div>
+                      </div>
+                      <span class="text-sm font-mono font-bold shrink-0 ${t.type === 'income' ? 'text-emerald-300' : 'text-rose-200'}">
+                        ${t.type === 'income' ? '+' : '-'}₹${t.amount.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="glass rounded-3xl p-5 space-y-3">
+                <h2 class="text-sm font-bold text-white">AI Bill Reminders</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${m.bills.map(b => `
+                    <div class="glass-soft rounded-2xl p-3 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-xs font-semibold text-white truncate">${escapeHtml(b.name)}</div>
+                        <div class="text-xs text-purple-200/70 font-mono">₹${b.amount.toLocaleString('en-IN')} • Due ${escapeHtml(b.due)}</div>
+                      </div>
+                      <button onclick="toggleBillPaid('${b.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${b.paid ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35' : 'irene-btn'}">${b.paid ? 'Paid ✓' : 'Pay'}</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddTransaction(e) {
+      e.preventDefault();
+      const title = document.getElementById('tx-title').value.trim();
+      const amount = Math.abs(parseInt(document.getElementById('tx-amount').value, 10) || 0);
+      const type = document.getElementById('tx-type').value;
+      const cat = document.getElementById('tx-cat').value;
+      if (!amount) return;
+      state.money.transactions.unshift({ id: 't' + Date.now(), title, amount, type, cat, date: 'Today' });
+      gainXp(5, 'Updated Money expense intelligence');
+      renderCurrentPage();
+      showToast(`${type === 'income' ? 'Income' : 'Expense'} added: ₹${amount.toLocaleString('en-IN')}`, 'success');
+    }
+    function toggleBillPaid(id) {
+      const b = state.money.bills.find(x => x.id === id);
+      if (b) b.paid = !b.paid;
+      saveState(); renderCurrentPage();
+    }
+
+    // =========================================================================
+    //  PAGE 08: CALLER ID
+    // =========================================================================
+    function renderCallerId() {
+      const key = normalizePhone(state.callerQuery);
+      const match = state.directory[key] || {
+        number: state.callerQuery || '+91 00000 00000',
+        name: 'Unknown Number',
+        carrier: 'India Mobile • Unverified',
+        score: 52,
+        risk: 'Caution',
+        reports: 0,
+        tags: ['No Spam History', 'Screen with Auto Answer']
+      };
+      const riskTone = match.risk.includes('Spam') ? 'text-rose-300 bg-rose-500/20 border-rose-400/35' : match.risk === 'Safe' ? 'text-emerald-200 bg-emerald-500/20 border-emerald-400/35' : 'text-amber-200 bg-amber-500/20 border-amber-400/35';
+      const samples = ['+91 14098 22104', '+91 80055 19200', '+91 98110 88231', '+91 98201 44512', '+91 98765 43210'];
+
+      return `
+        <div class="page-enter space-y-4">
+          <div class="glass rounded-3xl p-5 space-y-3">
+            <h2 class="text-sm font-bold text-white">Lookup Any +91 Number</h2>
+            <form onsubmit="handleCallerLookup(event)" class="flex flex-col sm:flex-row gap-2.5">
+              <input id="caller-input" type="tel" value="${escapeHtml(state.callerQuery)}" placeholder="+91 14098 22104" class="irene-input flex-1 rounded-xl px-4 py-2.5 text-sm font-mono" />
+              <button type="submit" class="irene-btn px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Identify Caller</button>
+            </form>
+            <div class="flex flex-wrap gap-2">
+              ${samples.map(s => `<button onclick="quickLookup('${s}')" class="glass-soft hover:bg-white/10 px-3 py-1 rounded-full text-xs font-mono text-purple-100 cursor-pointer">${s}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="glass-strong rounded-3xl p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="w-14 h-14 rounded-2xl orb-core flex items-center justify-center text-xl font-bold text-white shrink-0">${escapeHtml(match.name[0])}</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-lg font-bold text-white truncate">${escapeHtml(match.name)}</h3>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full border ${riskTone}">${escapeHtml(match.risk)}</span>
+                  </div>
+                  <div class="text-sm font-mono text-purple-200/85 mt-0.5">${escapeHtml(match.number)}</div>
+                  <div class="text-xs text-purple-200/70">${escapeHtml(match.carrier)} • ${match.reports} community reports</div>
+                </div>
+              </div>
+              <div class="text-left sm:text-right shrink-0">
+                <div class="text-xs text-purple-200/75">Trust Score</div>
+                <div class="text-3xl font-extrabold font-mono ${match.score >= 80 ? 'text-emerald-300' : match.score >= 45 ? 'text-amber-300' : 'text-rose-300'}">${match.score}/100</div>
+              </div>
+            </div>
+
+            <div class="h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full ${match.score >= 80 ? 'bg-emerald-400' : match.score >= 45 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${match.score}%"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${match.tags.map(t => `<span class="glass-soft px-3 py-1 rounded-full text-xs text-purple-100">${escapeHtml(t)}</span>`).join('')}
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-2 border-t border-white/10">
+              <button onclick="blockFromCallerId()" class="px-4 py-2.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/35 text-xs font-semibold text-rose-100 cursor-pointer">Mark Spam &amp; Block</button>
+              <button onclick="navigate('auto')" class="irene-btn px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Screen with Auto Answer</button>
+              <button onclick="showToast('Contact saved to Irene directory!','success')" class="glass-soft hover:bg-white/10 px-4 py-2.5 rounded-xl text-xs text-white cursor-pointer">Save Contact</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCallerLookup(e) {
+      e.preventDefault();
+      state.callerQuery = document.getElementById('caller-input').value.trim();
+      gainXp(3, 'Verified unknown caller ID');
+      renderCurrentPage();
+    }
+    function quickLookup(num) {
+      state.callerQuery = num;
+      saveState(); renderCurrentPage();
+    }
+    function blockFromCallerId() {
+      const key = normalizePhone(state.callerQuery);
+      const match = state.directory[key] || { number: state.callerQuery, name: 'Blocked Caller' };
+      state.blocked.unshift({ id: 'bl' + Date.now(), number: match.number, label: match.name, reason: 'Spam', by: 'Irene AI', time: 'Just now' });
+      gainXp(8, `Blocked ${match.number} from Caller ID`);
+      showToast(`${match.number} blocked!`, 'success');
+      navigate('blocked');
+    }
+
+    // =========================================================================
+    //  PAGE 09: BLOCKED HISTORY
+    // =========================================================================
+    function renderBlocked() {
+      const filters = ['All', 'Spam', 'Fraud', 'Manual'];
+      const list = state.blocked.filter(b => state.blockedFilter === 'All' || b.reason === state.blockedFilter);
+      return `
+        <div class="page-enter space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="glass rounded-2xl p-4"><div class="text-xs text-purple-200/75">Total Blocked</div><div class="text-2xl font-bold text-white font-mono mt-0.5">${state.blocked.length}</div></div>
+            <div class="glass rounded-2xl p-4"><div class="text-xs text-purple-200/75">By Irene AI</div><div class="text-2xl font-bold text-fuchsia-300 font-mono mt-0.5">${state.blocked.filter(b => b.by === 'Irene AI').length}</div></div>
+            <div class="glass rounded-2xl p-4"><div class="text-xs text-purple-200/75">Time Saved</div><div class="text-2xl font-bold text-emerald-300 font-mono mt-0.5">${state.blocked.length * 4}m</div></div>
+            <div class="glass rounded-2xl p-4 flex items-center justify-center"><button onclick="exportBlockedLog()" class="irene-btn w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Export Log</button></div>
+          </div>
+
+          <div class="glass rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                ${filters.map(f => `<button onclick="setBlockedFilter('${f}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer ${state.blockedFilter === f ? 'irene-btn' : 'glass-soft text-purple-100'}">${f}</button>`).join('')}
+              </div>
+              <button onclick="navigate('spam')" class="text-xs text-fuchsia-300 hover:underline cursor-pointer">+ Block New Number</button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${list.length === 0 ? `<div class="glass-soft rounded-2xl p-6 text-center text-xs text-purple-200/75">No blocked calls in this filter.</div>` :
+              list.map(b => `
+                <div class="glass-soft rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-semibold text-white">${escapeHtml(b.label)}</span>
+                      <span class="text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30">${escapeHtml(b.reason)}</span>
+                      <span class="text-xs px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200">${escapeHtml(b.by)}</span>
+                    </div>
+                    <div class="text-xs font-mono text-purple-200/75 mt-0.5">${escapeHtml(b.number)} • ${escapeHtml(b.time)}</div>
+                  </div>
+                  <button onclick="unblockNumber('${b.id}')" class="glass-soft hover:bg-emerald-500/20 text-emerald-200 px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer">Unblock</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setBlockedFilter(f) { state.blockedFilter = f; saveState(); renderCurrentPage(); }
+    function unblockNumber(id) {
+      state.blocked = state.blocked.filter(b => b.id !== id);
+      saveState(); renderCurrentPage();
+      showToast('Number unblocked.');
+    }
+    function exportBlockedLog() {
+      const txt = state.blocked.map(b => `${b.number} | ${b.label} | ${b.reason} | ${b.time}`).join('\n');
+      copyText(txt || 'No blocked numbers.');
+    }
+
+    // =========================================================================
+    //  PAGE 10: SOS
+    // =========================================================================
+    function renderSos() {
+      const sos = state.sos;
+      const steps = ['GPS Location Locked', 'Alerting Family Circle', 'Safety Audio Ready', 'Emergency Call Shortcut Active'];
+      const helplines = [
+        ['112', 'National Emergency'],
+        ['100', 'Police'],
+        ['108', 'Ambulance'],
+        ['1091', 'Women Helpline'],
+        ['1930', 'Cyber Crime']
+      ];
+      return `
+        <div class="page-enter grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 glass rounded-3xl p-6 flex flex-col items-center justify-center text-center space-y-5 min-h-[380px]">
+            <div class="text-xs uppercase tracking-wider text-rose-300 font-semibold">Emergency Safety Shield (Simulation Safe)</div>
+            <button onclick="triggerSos()" class="w-40 h-40 rounded-full sos-btn flex flex-col items-center justify-center text-white cursor-pointer ${sosState.phase === 'countdown' || sosState.phase === 'active' ? 'sos-pulsing' : ''}">
+              <span class="text-3xl font-extrabold tracking-wider">${sosState.phase === 'countdown' ? sosState.countdown : 'SOS'}</span>
+              <span class="text-xs font-medium opacity-90 mt-1">${sosState.phase === 'idle' ? 'Tap to Trigger' : sosState.phase === 'countdown' ? 'Canceling...' : 'ACTIVE'}</span>
+            </button>
+
+            ${sosState.phase === 'countdown' ? `
+              <button onclick="cancelSos()" class="glass-soft px-5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer">Cancel Countdown</button>
+            ` : sosState.phase === 'active' ? `
+              <div class="glass-soft rounded-2xl p-4 w-full space-y-2 text-left">
+                ${steps.map((st, idx) => `
+                  <div class="flex items-center gap-2 text-xs ${idx <= sosState.stepIdx ? 'text-emerald-300 font-semibold' : 'text-purple-200/50'}">
+                    <span>${idx <= sosState.stepIdx ? '✓' : '○'}</span><span>${st}</span>
+                  </div>
+                `).join('')}
+                <button onclick="cancelSos()" class="w-full mt-2 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer">End SOS Simulation</button>
+              </div>
+            ` : `
+              <p class="text-xs text-purple-200/80 max-w-xs">Triggers a 3-second cancelable countdown before notifying your Family Circle.</p>
+            `}
+          </div>
+
+          <div class="lg:col-span-6 space-y-4">
+            <div class="glass rounded-3xl p-5 space-y-3">
+              <h2 class="text-sm font-bold text-white">Quick Emergency Helplines (India)</h2>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                ${helplines.map(([num, label]) => `
+                  <button onclick="dialHelpline('${num}', '${label}')" class="glass-soft hover:bg-rose-500/20 rounded-2xl p-3 text-left cursor-pointer transition">
+                    <div class="text-lg font-extrabold font-mono text-rose-300">${num}</div>
+                    <div class="text-xs text-purple-100/85">${label}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <form onsubmit="saveMedicalCard(event)" class="glass rounded-3xl p-5 space-y-3">
+              <h2 class="text-sm font-bold text-white">Medical &amp; Emergency Card</h2>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="text-xs text-purple-200/75 block mb-1">Blood Group</label>
+                  <input id="med-blood" value="${escapeHtml(sos.medical.bloodGroup)}" class="irene-input w-full rounded-xl px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs text-purple-200/75 block mb-1">Allergies</label>
+                  <input id="med-allergy" value="${escapeHtml(sos.medical.allergies)}" class="irene-input w-full rounded-xl px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="text-xs text-purple-200/75 block mb-1">Emergency Note</label>
+                <input id="med-note" value="${escapeHtml(sos.medical.note)}" class="irene-input w-full rounded-xl px-3 py-2 text-sm" />
+              </div>
+              <button type="submit" class="irene-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Save Medical Card</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function triggerSos() {
+      if (sosState.phase !== 'idle') return;
+      if (window.IreneAndroid && window.IreneAndroid.vibrate) { window.IreneAndroid.vibrate(120); }
+      sosState = { phase: 'countdown', countdown: 3, stepIdx: 0 };
+      renderCurrentPage();
+      sosCountdownTimer = setInterval(() => {
+        if (sosState.phase === 'countdown') {
+          sosState.countdown -= 1;
+          if (sosState.countdown <= 0) {
+            sosState.phase = 'active';
+            sosState.stepIdx = 0;
+            state.family.feed.unshift({ time: 'Just now', text: `SOS test alert triggered by ${state.user.name}. Live location shared.` });
+            saveState();
+            showToast('SOS Alert simulated — Family notified.', 'danger');
+          }
+          renderCurrentPage();
+        } else if (sosState.phase === 'active') {
+          if (sosState.stepIdx < 3) {
+            sosState.stepIdx += 1;
+            renderCurrentPage();
+          } else {
+            clearInterval(sosCountdownTimer);
+          }
+        }
+      }, 900);
+    }
+    function cancelSos() {
+      if (sosCountdownTimer) clearInterval(sosCountdownTimer);
+      sosState = { phase: 'idle', countdown: 3, stepIdx: 0 };
+      renderCurrentPage();
+      showToast('SOS stopped safely.');
+    }
+    function saveMedicalCard(e) {
+      e.preventDefault();
+      state.sos.medical.bloodGroup = document.getElementById('med-blood').value.trim();
+      state.sos.medical.allergies = document.getElementById('med-allergy').value.trim();
+      state.sos.medical.note = document.getElementById('med-note').value.trim();
+      saveState(); showToast('Medical card saved!', 'success');
+    }
+
+    // =========================================================================
+    //  PAGE 11: FAMILY ALERT
+    // =========================================================================
+    function renderFamily() {
+      const f = state.family;
+      const rules = [
+        ['arrivedHome', 'Notify when family arrives home'],
+        ['lowBattery', 'Alert if battery drops below 20%'],
+        ['lateNight', 'Late-night travel check-in prompt'],
+        ['spamAlert', 'Share high-risk fraud alerts to circle']
+      ];
+      return `
+        <div class="page-enter space-y-4">
+          <div class="glass rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-white">Family Safety Circle</h2>
+              <p class="text-xs text-purple-200/75">${f.members.length} trusted members connected with live alerts</p>
+            </div>
+            <button onclick="broadcastFamilyAlert()" class="irene-btn px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Broadcast "I'm Safe" Alert</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${f.members.map(m => `
+              <div class="glass rounded-3xl p-5 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center font-bold text-white shrink-0">${escapeHtml(m.name[0])}</div>
+                    <div class="min-w-0">
+                      <div class="text-sm font-bold text-white truncate">${escapeHtml(m.name)} <span class="text-xs font-normal text-purple-200/70">• ${escapeHtml(m.relation)}</span></div>
+                      <div class="text-xs ${m.status.includes('Safe') ? 'text-emerald-300' : m.status.includes('Due') ? 'text-amber-300' : 'text-fuchsia-300'}">${escapeHtml(m.status)}</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-mono px-2.5 py-1 rounded-full ${m.battery <= 20 ? 'bg-rose-500/20 text-rose-200' : 'glass-soft text-purple-100'}">${m.battery}%</span>
+                </div>
+                <div class="text-xs text-purple-200/75 flex items-center justify-between">
+                  <span>${escapeHtml(m.distance)} away • Seen ${escapeHtml(m.lastSeen)}</span>
+                  <span class="font-mono">${escapeHtml(m.phone)}</span>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="pingFamilyMember('${m.id}')" class="flex-1 irene-btn py-2 rounded-xl text-xs font-semibold cursor-pointer">Check-In Ping</button>
+                  <button onclick="showToast('Live location sent to ${escapeHtml(m.name)}!','success')" class="glass-soft hover:bg-white/10 px-3 py-2 rounded-xl text-xs text-white cursor-pointer">Share Location</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 glass rounded-3xl p-5 space-y-3">
+              <h2 class="text-sm font-bold text-white">Smart Geo &amp; Alert Rules</h2>
+              ${rules.map(([key, label]) => `
+                <div class="glass-soft rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <span class="text-xs text-purple-100">${label}</span>
+                  <button onclick="toggleFamilyRule('${key}')" class="toggle-track ${f.rules[key] ? 'on' : ''}"></button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="lg:col-span-7 glass rounded-3xl p-5 space-y-3">
+              <h2 class="text-sm font-bold text-white">Live Alert Timeline</h2>
+              <div class="space-y-2 max-h-56 overflow-y-auto scrollbar-thin pr-1">
+                ${f.feed.map(item => `
+                  <div class="glass-soft rounded-2xl p-3 flex items-start justify-between gap-3">
+                    <span class="text-xs text-purple-50 leading-relaxed">${escapeHtml(item.text)}</span>
+                    <span class="text-xs text-purple-200/65 whitespace-nowrap">${escapeHtml(item.time)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function pingFamilyMember(id) {
+      const m = state.family.members.find(x => x.id === id);
+      if (!m) return;
+      state.family.feed.unshift({ time: 'Just now', text: `Check-in ping sent to ${m.name} (${m.relation}).` });
+      gainXp(4, `Checked in on ${m.name}`);
+      renderCurrentPage();
+      showToast(`Ping sent to ${m.name}!`, 'success');
+    }
+    function broadcastFamilyAlert() {
+      state.family.feed.unshift({ time: 'Just now', text: `${state.user.name} broadcasted: "I'm safe & reachable!"` });
+      saveState(); renderCurrentPage();
+      showToast('Broadcast sent to entire Family Circle!', 'success');
+    }
+    function toggleFamilyRule(key) { state.family.rules[key] = !state.family.rules[key]; saveState(); renderCurrentPage(); }
+
+    // =========================================================================
+    //  PAGE 12: CALL RECORD
+    // =========================================================================
+    function renderRecord() {
+      const rec = state.records;
+      const filters = ['All', 'Auto-Answered', 'Important', 'Flagged Spam'];
+      const list = rec.items.filter(it => {
+        const matchF = rec.filter === 'All' || it.tag === rec.filter;
+        const q = rec.search.toLowerCase();
+        const matchS = !q || it.caller.toLowerCase().includes(q) || it.number.toLowerCase().includes(q) || it.summary.toLowerCase().includes(q);
+        return matchF && matchS;
+      });
+
+      return `
+        <div class="page-enter space-y-4">
+          <div class="glass rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              ${filters.map(f => `<button onclick="setRecordFilter('${f}')" class="px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer ${rec.filter === f ? 'irene-btn' : 'glass-soft text-purple-100'}">${f}</button>`).join('')}
+            </div>
+            <input id="record-search-input" type="text" value="${escapeHtml(rec.search)}" oninput="setRecordSearch(this.value)" placeholder="Search caller or transcript..." class="irene-input rounded-xl px-3.5 py-2 text-xs sm:w-64" />
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 space-y-3">
+              ${list.length === 0 ? `<div class="glass rounded-3xl p-6 text-center text-xs text-purple-200/75">No matching call recordings.</div>` :
+              list.map(it => {
+                const playing = rec.playingId === it.id;
+                const expanded = rec.expandedId === it.id;
+                const pct = playing ? rec.progress : 0;
+                return `
+                  <div class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="text-sm font-bold text-white">${escapeHtml(it.caller)}</span>
+                          <span class="text-xs px-2 py-0.5 rounded-full ${it.tag === 'Flagged Spam' ? 'bg-rose-500/20 text-rose-200' : 'bg-purple-500/25 text-purple-100'}">${escapeHtml(it.tag)}</span>
+                        </div>
+                        <div class="text-xs font-mono text-purple-200/75 mt-0.5">${escapeHtml(it.number)} • ${escapeHtml(it.date)} • ${escapeHtml(it.duration)}</div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button onclick="toggleRecordBookmark('${it.id}')" class="glass-soft px-2.5 py-1.5 rounded-xl text-xs cursor-pointer ${it.bookmarked ? 'text-fuchsia-300' : 'text-purple-200'}">${it.bookmarked ? '★' : '☆'}</button>
+                        <button onclick="toggleRecordExpand('${it.id}')" class="glass-soft hover:bg-white/10 px-3 py-1.5 rounded-xl text-xs text-white cursor-pointer">${expanded ? 'Hide' : 'Transcript'}</button>
+                      </div>
+                    </div>
+
+                    <!-- Audio Player Bar -->
+                    <div class="glass-soft rounded-2xl p-3 flex items-center gap-3">
+                      <button onclick="togglePlayRecord('${it.id}')" class="irene-btn w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer">
+                        ${playing ? '❚❚' : '▶'}
+                      </button>
+                      <div class="flex-1 space-y-1">
+                        <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                          <div class="h-full rounded-full bg-gradient-to-r from-purple-400 to-fuchsia-400 transition-all duration-200" style="width:${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-purple-200/70 font-mono">
+                          <span>${playing ? 'Playing AI Audio...' : 'Ready'}</span>
+                          <span>${escapeHtml(it.duration)} • ${rec.speed}x</span>
+                        </div>
+                      </div>
+                      <button onclick="cycleRecordSpeed()" class="glass-soft px-2.5 py-1 rounded-lg text-xs font-mono text-purple-100 cursor-pointer">${rec.speed}x</button>
+                    </div>
+
+                    ${expanded ? `
+                      <div class="space-y-2 pt-1">
+                        <div class="text-xs text-emerald-200 bg-emerald-500/10 border border-emerald-400/25 rounded-xl p-3">
+                          <strong>AI Summary:</strong> ${escapeHtml(it.summary)}
+                        </div>
+                        <div class="glass-soft rounded-xl p-3 text-xs text-purple-100/90 whitespace-pre-line leading-relaxed font-mono">${escapeHtml(it.transcript)}</div>
+                      </div>
+                    ` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+
+            <!-- Auto-Record Rules -->
+            <div class="lg:col-span-4 glass rounded-3xl p-5 space-y-3 h-fit">
+              <h2 class="text-sm font-bold text-white">Auto-Record Rules</h2>
+              ${[
+                ['unknown', 'Record Unknown Callers'],
+                ['spam', 'Record Flagged Spam Calls'],
+                ['transcribe', 'Auto AI Transcribe & Summary'],
+                ['autoDelete', 'Auto-Delete After 30 Days']
+              ].map(([k, lbl]) => `
+                <div class="glass-soft rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <span class="text-xs text-purple-100">${lbl}</span>
+                  <button onclick="toggleRecordRule('${k}')" class="toggle-track ${rec.rules[k] ? 'on' : ''}"></button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setRecordFilter(f) { state.records.filter = f; saveState(); renderCurrentPage(); }
+    function setRecordSearch(val) {
+      state.records.search = val;
+      renderCurrentPage();
+      const inp = document.getElementById('record-search-input');
+      if (inp) { inp.focus(); const len = inp.value.length; inp.setSelectionRange(len, len); }
+    }
+    function toggleRecordBookmark(id) {
+      const it = state.records.items.find(x => x.id === id);
+      if (it) it.bookmarked = !it.bookmarked;
+      saveState(); renderCurrentPage();
+    }
+    function toggleRecordExpand(id) {
+      state.records.expandedId = state.records.expandedId === id ? null : id;
+      saveState(); renderCurrentPage();
+    }
+    function toggleRecordRule(k) { state.records.rules[k] = !state.records.rules[k]; saveState(); renderCurrentPage(); }
+    function cycleRecordSpeed() {
+      const sp = [1, 1.5, 2];
+      state.records.speed = sp[(sp.indexOf(state.records.speed) + 1) % sp.length];
+      renderCurrentPage();
+    }
+    function togglePlayRecord(id) {
+      if (recordTimer) clearInterval(recordTimer);
+      if (state.records.playingId === id) {
+        state.records.playingId = null;
+        renderCurrentPage();
+        return;
+      }
+      state.records.playingId = id;
+      state.records.progress = 4;
+      renderCurrentPage();
+      recordTimer = setInterval(() => {
+        state.records.progress += 4 * state.records.speed;
+        if (state.records.progress >= 100) {
+          clearInterval(recordTimer);
+          state.records.playingId = null;
+          state.records.progress = 0;
+        }
+        if (state.currentPage === 'record') renderCurrentPage();
+      }, 280);
+    }
+
+    // =========================================================================
+    //  ROUTER
+    // =========================================================================
+    function renderCurrentPage() {
+      const root = document.getElementById('page-root');
+      if (!root) return;
+      const map = {
+        login: renderLogin,
+        chat: renderChat,
+        voice: renderVoice,
+        auto: renderAutoAnswer,
+        spam: renderSpam,
+        news: renderNews,
+        money: renderMoney,
+        caller: renderCallerId,
+        blocked: renderBlocked,
+        sos: renderSos,
+        family: renderFamily,
+        record: renderRecord
+      };
+      root.innerHTML = (map[state.currentPage] || renderLogin)();
+    }
+
+    // =========================================================================
+    //  STARFIELD CANVAS FOR GALAXY PURPLE bg_irene
+    // =========================================================================
+    function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, stars = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(130, Math.floor((w * h) / 10000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.45 + 0.35,
+          a: Math.random() * 0.75 + 0.2,
+          s: Math.random() * 0.015 + 0.004,
+          p: Math.random() * Math.PI * 2,
+          tint: Math.random() > 0.7 ? '240,171,252' : '255,255,255'
+        }));
+      }
+
+      let t = 0;
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        t += 1;
+        for (const st of stars) {
+          const alpha = st.a * (0.65 + 0.35 * Math.sin(t * st.s + st.p));
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(${st.tint},${alpha.toFixed(3)})`;
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      draw();
+    }
+
+    // Populate mobile nav icons & boot
+    function boot() {
+      document.getElementById('mob-ic-chat').innerHTML = ICONS.chat;
+      document.getElementById('mob-ic-voice').innerHTML = ICONS.voice;
+      document.getElementById('mob-ic-spam').innerHTML = ICONS.spam;
+      document.getElementById('mob-ic-sos').innerHTML = ICONS.sos;
+      document.getElementById('mob-ic-more').innerHTML = ICONS.more;
+      initStarfield();
+      syncChrome();
+      renderCurrentPage();
+    }
+
+
+    // Native Android bridge helpers (safe no-ops in regular browsers)
+    function dialHelpline(num, label) {
+      if (window.IreneAndroid && window.IreneAndroid.vibrate) {
+        window.IreneAndroid.vibrate(40);
+      }
+      showToast('Opening dialer: ' + num + ' (' + label + ')', 'success');
+      if (window.IreneAndroid && window.IreneAndroid.dial) {
+        window.IreneAndroid.dial(num);
+      } else {
+        try { window.location.href = 'tel:' + num; } catch (e) {}
+      }
+    }
+
+    // Hardware Back Button hook invoked by MainActivity.java
+    window.__ireneHandleBack = function() {
+      const evolve = document.getElementById('evolve-modal');
+      if (evolve && !evolve.classList.contains('hidden')) {
+        closeEvolveModal();
+        return true;
+      }
+      const drawer = document.getElementById('mobile-drawer');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        toggleDrawer(false);
+        return true;
+      }
+      if (state.currentPage !== 'chat' && state.currentPage !== 'login') {
+        navigate('chat');
+        return true;
+      }
+      return false;
+    };
+
+    // =========================================================================
+    //  LIVE OTA AUTO-UPDATE BRIDGE (Native Android + safe browser fallback)
+    // =========================================================================
+    let lastOtaInfo = {
+      activeVersion: '4.3.1',
+      activeCode: 431,
+      source: 'Bundled',
+      manifestUrl: 'https://happynesssanket-collab.github.io/irene-ota/version.json',
+      autoCheck: true,
+      lastChecked: 'Never',
+      lastStatus: 'Connected to happynesssanket-collab.github.io/irene-ota/version.json'
+    };
+
+    function readOtaStatus() {
+      if (window.IreneAndroid && window.IreneAndroid.getOtaStatus) {
+        try {
+          lastOtaInfo = JSON.parse(window.IreneAndroid.getOtaStatus());
+          return lastOtaInfo;
+        } catch (e) {}
+      }
+      if (!state.ota) {
+        state.ota = { manifestUrl: '', autoCheck: true, lastChecked: 'Never', lastStatus: lastOtaInfo.lastStatus };
+      }
+      lastOtaInfo = {
+        activeVersion: getVersionStr().replace(/^v/, ''),
+        source: 'Web',
+        manifestUrl: state.ota.manifestUrl || '',
+        autoCheck: state.ota.autoCheck !== false,
+        lastChecked: state.ota.lastChecked || 'Never',
+        lastStatus: state.ota.lastStatus || lastOtaInfo.lastStatus
+      };
+      return lastOtaInfo;
+    }
+
+    function renderOtaPanel() {
+      const info = readOtaStatus();
+      const badge = document.getElementById('ota-source-badge');
+      const urlInp = document.getElementById('ota-url-input');
+      const autoTog = document.getElementById('ota-autocheck-toggle');
+      const statusBox = document.getElementById('ota-status-box');
+      const lastChk = document.getElementById('ota-last-checked');
+      const activeVer = document.getElementById('ota-active-ver');
+      const rbBtn = document.getElementById('ota-rollback-btn');
+      if (badge) badge.textContent = info.source || 'Bundled';
+      if (urlInp && document.activeElement !== urlInp) urlInp.value = info.manifestUrl || '';
+      if (autoTog) autoTog.classList.toggle('on', info.autoCheck !== false);
+      if (statusBox) statusBox.textContent = info.lastStatus || 'Ready.';
+      if (lastChk) lastChk.textContent = info.lastChecked || 'Never';
+      if (activeVer) activeVer.textContent = 'v' + (info.activeVersion || '4.3.1');
+      if (rbBtn) rbBtn.classList.toggle('hidden', info.source !== 'OTA');
+    }
+
+    function saveOtaUrl() {
+      const inp = document.getElementById('ota-url-input');
+      const url = (inp ? inp.value : '').trim();
+      if (url && !url.startsWith('https://')) {
+        showToast('OTA URL must start with https://', 'danger');
+        return;
+      }
+      const info = readOtaStatus();
+      if (window.IreneAndroid && window.IreneAndroid.setOtaConfig) {
+        const ok = window.IreneAndroid.setOtaConfig(url, info.autoCheck !== false);
+        if (!ok) {
+          showToast('Security blocked: use an https:// URL', 'danger');
+          return;
+        }
+      } else {
+        state.ota = Object.assign({}, state.ota, {
+          manifestUrl: url,
+          lastStatus: url ? 'Saved OTA URL. Tap Check OTA Now.' : 'OTA URL cleared.'
+        });
+        saveState();
+      }
+      renderOtaPanel();
+      showToast(url ? 'OTA URL saved!' : 'OTA URL cleared.', 'success');
+    }
+
+    function toggleOtaAutoCheck() {
+      const info = readOtaStatus();
+      const next = !(info.autoCheck !== false);
+      if (window.IreneAndroid && window.IreneAndroid.setOtaConfig) {
+        window.IreneAndroid.setOtaConfig(info.manifestUrl || '', next);
+      } else {
+        state.ota = Object.assign({}, state.ota, { autoCheck: next });
+        saveState();
+      }
+      renderOtaPanel();
+      showToast(`OTA auto-check ${next ? 'ON' : 'OFF'}`);
+    }
+
+    function triggerOtaCheck() {
+      const inp = document.getElementById('ota-url-input');
+      if (inp && inp.value.trim() !== (readOtaStatus().manifestUrl || '')) {
+        saveOtaUrl();
+      }
+      if (window.IreneAndroid && window.IreneAndroid.checkOtaNow) {
+        window.IreneAndroid.checkOtaNow();
+        showToast('Checking for OTA updates...');
+      } else {
+        const url = (readOtaStatus().manifestUrl || '').trim();
+        if (!url) {
+          showToast('Paste an https:// version.json URL first.', 'danger');
+          return;
+        }
+        fetch(url, { cache: 'no-store' })
+          .then(r => r.json())
+          .then(m => {
+            state.ota = Object.assign({}, state.ota, {
+              lastChecked: nowTime(),
+              lastStatus: `Manifest reachable: v${m.version || '?'} (code ${m.versionCode || '?'})`
+            });
+            saveState();
+            renderOtaPanel();
+            showToast(`Found v${m.version || '?'} manifest!`, 'success');
+          })
+          .catch(() => {
+            state.ota = Object.assign({}, state.ota, {
+              lastChecked: nowTime(),
+              lastStatus: 'Could not fetch manifest URL.'
+            });
+            saveState();
+            renderOtaPanel();
+            showToast('OTA manifest unreachable.', 'danger');
+          });
+      }
+    }
+
+    function triggerOtaRollback() {
+      if (window.IreneAndroid && window.IreneAndroid.rollbackOta) {
+        window.IreneAndroid.rollbackOta();
+      }
+    }
+
+    function applyOtaRulesIfPresent() {
+      if (!window.IreneAndroid || !window.IreneAndroid.getOtaRules) return;
+      try {
+        const raw = window.IreneAndroid.getOtaRules();
+        if (!raw) return;
+        const rules = JSON.parse(raw);
+        let changed = false;
+        if (Array.isArray(rules.suspects) && rules.suspects.length) {
+          const existing = new Set(state.spam.suspects.map(s => s.number));
+          for (const s of rules.suspects) {
+            if (s && s.number && !existing.has(s.number)) {
+              state.spam.suspects.unshift(s);
+              changed = true;
+            }
+          }
+        }
+        if (Array.isArray(rules.news) && rules.news.length) {
+          const existingN = new Set(state.news.items.map(n => n.id));
+          for (const n of rules.news) {
+            if (n && n.id && !existingN.has(n.id)) {
+              state.news.items.unshift(n);
+              changed = true;
+            }
+          }
+        }
+        if (Array.isArray(rules.festivals) && rules.festivals.length) {
+          const existingF = new Set(state.news.festivals.map(f => f.id));
+          for (const f of rules.festivals) {
+            if (f && f.id && !existingF.has(f.id)) {
+              state.news.festivals.push(f);
+              changed = true;
+            }
+          }
+        }
+        if (changed) {
+          state.evolution.logs.unshift({
+            ver: 'OTA',
+            time: 'Just now',
+            note: rules.note || 'Applied live OTA spam rules & festival updates.'
+          });
+          if (state.evolution.logs.length > 14) state.evolution.logs.length = 14;
+          saveState();
+          renderCurrentPage();
+          syncChrome();
+        }
+      } catch (e) {}
+    }
+
+    window.__onOtaStatus = function(info) {
+      if (!info) return;
+      lastOtaInfo = info;
+      if (info.activeVersion && info.source === 'OTA') {
+        const parts = String(info.activeVersion).split('.').map(n => parseInt(n, 10));
+        if (parts.length === 3 && parts.every(n => !Number.isNaN(n))) {
+          state.evolution.major = parts[0];
+          state.evolution.minor = parts[1];
+          state.evolution.patch = parts[2];
+          saveState();
+          syncChrome();
+        }
+      }
+      if (info.rulesUpdated) {
+        applyOtaRulesIfPresent();
+        showToast('Irene updated live spam rules & festivals!', 'success');
+      }
+      renderOtaPanel();
+    };
+
+    applyOtaRulesIfPresent();
+    boot();
+  </script>
+</body>
+</html>
