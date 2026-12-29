@@ -1,9 +1,9 @@
 {
-  "version": "4.3.3",
-  "versionCode": 433,
+  "version": "4.3.4",
+  "versionCode": 434,
   "bundleUrl": "https://happynesssanket-collab.github.io/irene-ota/index.html",
-  "sha256": "3b80e67b185edf0a0405ac83cca653b225bcd5c878bd29bcd0b2de7474d3c556",
+  "sha256": "d388086ac6545d7f000c9671d7cd8c225b7cab2c5113c3e93ef9c6c7fdf75146",
   "rulesUrl": "https://happynesssanket-collab.github.io/irene-ota/rules.json",
   "rulesSha256": "a10d8d6d3aabddd51b032968b923dcb370364e332d179689a76910d357f4d897",
-  "notes": "Synced with Irene-AI-v4.3.3.apk (new neon blue & orange 3D AI microchip launcher icon)."
+  "notes": "Synced with Irene-AI-v4.3.4.apk (light blue shield & smiling robot launcher icon)."
 }
