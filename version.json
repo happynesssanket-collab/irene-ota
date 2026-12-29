@@ -1,9 +1,9 @@
 {
-  "version": "4.3.2",
-  "versionCode": 432,
+  "version": "4.3.3",
+  "versionCode": 433,
   "bundleUrl": "https://happynesssanket-collab.github.io/irene-ota/index.html",
-  "sha256": "76be27101529499280731e8fff1b368e7805e52bcae51e61c7b657e44f0c81ba",
+  "sha256": "3b80e67b185edf0a0405ac83cca653b225bcd5c878bd29bcd0b2de7474d3c556",
   "rulesUrl": "https://happynesssanket-collab.github.io/irene-ota/rules.json",
   "rulesSha256": "a10d8d6d3aabddd51b032968b923dcb370364e332d179689a76910d357f4d897",
-  "notes": "Fixed mobile Chat overlap & keyboard handling, added typing indicator, smart Hinglish/English conversational replies, safe math, voice speak, and optional Gemini AI Key."
+  "notes": "Synced with Irene-AI-v4.3.3.apk (new neon blue & orange 3D AI microchip launcher icon)."
 }
