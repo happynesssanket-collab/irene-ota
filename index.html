@@ -262,6 +262,46 @@
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
+
+    /* Mobile-safe Chat height so composer NEVER hides under bottom nav or keyboard */
+    .chat-shell {
+      height: calc(100vh - 180px);
+      height: calc(100dvh - 180px);
+      min-height: 240px;
+    }
+    @media (min-width: 1024px) {
+      .chat-shell {
+        height: calc(100vh - 118px);
+        height: calc(100dvh - 118px);
+        min-height: 460px;
+      }
+    }
+    body.kb-open #mobile-bottom-nav {
+      display: none !important;
+    }
+    body.kb-open #page-root {
+      padding-bottom: 12px !important;
+    }
+    @media (max-width: 1023px) {
+      body.kb-open .chat-shell {
+        height: calc(100dvh - 96px);
+        min-height: 180px;
+      }
+    }
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #e879f9;
+      display: inline-block;
+      animation: typingBounce 1.1s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
   </style>
 </head>
 <body>
@@ -283,7 +323,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="font-bold text-base tracking-tight text-white">IRENE</span>
-              <span id="sidebar-ver" class="text-xs px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/30 text-purple-100 font-mono">v4.3.1</span>
+              <span id="sidebar-ver" class="text-xs px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/30 text-purple-100 font-mono">v4.3.2</span>
             </div>
             <div class="text-xs text-purple-200/75 truncate">Self-Evolving AI • bg_irene</div>
           </div>
@@ -337,7 +377,7 @@
           <div class="flex items-center gap-2 shrink-0">
             <button onclick="openEvolveModal()" class="glass-soft hover:bg-white/10 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer transition" title="Self-Evolving Auto Upgrade">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span id="header-ver" class="text-xs font-mono text-purple-100">v4.3.1</span>
+              <span id="header-ver" class="text-xs font-mono text-purple-100">v4.3.2</span>
               <span class="hidden sm:inline text-xs text-fuchsia-300 font-medium">Auto-Upgrade</span>
             </button>
             <button id="header-user-btn" onclick="navigate('login')" class="glass-soft hover:bg-white/10 px-2.5 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer transition" title="Account / Login">
@@ -354,7 +394,7 @@
   </div>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-20 p-2.5">
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 left-0 right-0 z-20 p-2.5">
     <div class="glass-strong rounded-2xl px-2 py-1.5 grid grid-cols-5 gap-1">
       <button data-mob="chat" onclick="navigate('chat')" class="mob-nav flex flex-col items-center justify-center py-1.5 rounded-xl text-xs text-purple-200 cursor-pointer">
         <span class="mb-0.5" id="mob-ic-chat"></span><span>Chat</span>
@@ -408,7 +448,7 @@
           <div class="w-11 h-11 rounded-2xl orb-core flex items-center justify-center font-bold text-white shrink-0">I</div>
           <div>
             <h2 class="text-base font-bold text-white">Irene Self-Evolving Core</h2>
-            <p class="text-xs text-purple-200/80">Auto-Upgrade Engine • Version <span id="modal-ver" class="font-mono text-fuchsia-300">v4.3.1</span></p>
+            <p class="text-xs text-purple-200/80">Auto-Upgrade Engine • Version <span id="modal-ver" class="font-mono text-fuchsia-300">v4.3.2</span></p>
           </div>
         </div>
         <button onclick="closeEvolveModal()" class="glass-soft w-8 h-8 rounded-xl text-white flex items-center justify-center cursor-pointer">✕</button>
@@ -531,14 +571,13 @@
         evolution: {
           major: 4,
           minor: 3,
-          patch: 1,
+          patch: 2,
           xp: 72,
           autoUpgrade: true,
           logs: [
+            { ver: 'v4.3.2', time: 'Today', note: 'Fixed mobile Chat composer overlap, added typing indicator, smart Hinglish/English replies, math, voice speak & optional Gemini AI Key.' },
             { ver: 'v4.3.1', time: 'Today', note: 'Live GitHub Pages OTA connected (happynesssanket-collab/irene-ota) with SHA-256 & rules.json sync.' },
-            { ver: 'v4.2.0', time: 'Today', note: 'Added Galaxy Purple bg_irene adaptive contrast across all 12 screens.' },
-            { ver: 'v4.1.8', time: 'Yesterday', note: 'Learned new +91-1409 telemarketer spam cluster (accuracy +3.2%).' },
-            { ver: 'v4.1.5', time: '2 days ago', note: 'Upgraded Hinglish Auto-Answer polite delivery greeting script.' }
+            { ver: 'v4.2.0', time: 'Today', note: 'Added Galaxy Purple bg_irene adaptive contrast across all 12 screens.' }
           ]
         },
         messages: [
@@ -1090,14 +1129,116 @@
     }
 
     // =========================================================================
-    //  PAGE 02: CHAT
+    //  PAGE 02: CHAT (Smart Built-in Engine + Optional Live Gemini API Key)
     // =========================================================================
+    let chatTyping = false;
+    let chatKeyOpen = false;
+
+    function speakIrene(text) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast('Voice output not available on this device.');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(String(text || '').replace(/\n/g, '. '));
+        utt.lang = state.user.lang === 'English' ? 'en-IN' : 'hi-IN';
+        utt.rate = 1.0;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {}
+    }
+
+    function speakChatMsg(id) {
+      const m = (state.messages || []).find(x => x.id === id);
+      if (m) speakIrene(m.text);
+    }
+
+    function setChatKbOpen(isOpen) {
+      if (window.innerWidth >= 1024) {
+        document.body.classList.remove('kb-open');
+        return;
+      }
+      document.body.classList.toggle('kb-open', !!isOpen);
+      if (isOpen) {
+        setTimeout(() => {
+          const box = document.getElementById('chat-messages');
+          if (box) box.scrollTop = box.scrollHeight;
+        }, 120);
+      }
+    }
+
+    function toggleChatKeyPanel() {
+      chatKeyOpen = !chatKeyOpen;
+      renderCurrentPage();
+    }
+
+    function saveGeminiKey() {
+      const inp = document.getElementById('gemini-key-input');
+      const k = inp ? inp.value.trim() : '';
+      state.aiKey = k;
+      saveState();
+      chatKeyOpen = false;
+      renderCurrentPage();
+      showToast(k ? 'Live Gemini AI connected!' : 'Using Irene built-in brain.', 'success');
+    }
+
+    function safeCalcMath(expr) {
+      const cleaned = expr
+        .toLowerCase()
+        .replace(/what\s+is|calculate|calc|kitna\s+hota\s+hai|kitna\s+hai|equals|=\?/g, '')
+        .replace(/\?/g, '')
+        .replace(/x/g, '*')
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .trim();
+      const pctMatch = cleaned.match(/^(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)$/);
+      if (pctMatch) {
+        const res = (parseFloat(pctMatch[1]) / 100) * parseFloat(pctMatch[2]);
+        return `${pctMatch[1]}% of ${pctMatch[2]} = ${Number(res.toFixed(4))}`;
+      }
+      if (!/^[0-9+\-*/().\s]+$/.test(cleaned) || !/[+\-*/]/.test(cleaned)) return null;
+      try {
+        // Safe tokenizer + shunting-yard arithmetic evaluator (no eval/Function)
+        const tokens = cleaned.match(/\d+(?:\.\d+)?|[+\-*/()]/g);
+        if (!tokens || tokens.length < 3) return null;
+        const prec = { '+': 1, '-': 1, '*': 2, '/': 2 };
+        const vals = [], ops = [];
+        const apply = () => {
+          const op = ops.pop();
+          const b = vals.pop();
+          const a = vals.pop();
+          if (a === undefined || b === undefined) throw new Error('bad');
+          if (op === '+') vals.push(a + b);
+          if (op === '-') vals.push(a - b);
+          if (op === '*') vals.push(a * b);
+          if (op === '/') { if (b === 0) throw new Error('div0'); vals.push(a / b); }
+        };
+        for (const t of tokens) {
+          if (/^\d/.test(t)) vals.push(parseFloat(t));
+          else if (t === '(') ops.push(t);
+          else if (t === ')') {
+            while (ops.length && ops[ops.length - 1] !== '(') apply();
+            ops.pop();
+          } else {
+            while (ops.length && ops[ops.length - 1] !== '(' && prec[ops[ops.length - 1]] >= prec[t]) apply();
+            ops.push(t);
+          }
+        }
+        while (ops.length) apply();
+        if (vals.length !== 1 || !Number.isFinite(vals[0])) return null;
+        return `${cleaned} = ${Number(vals[0].toFixed(4))}`;
+      } catch (e) {
+        return null;
+      }
+    }
+
     function renderChat() {
-      const chips = ['Spam status?', 'Check my money', 'Next festival?', 'Open Auto Answer', 'SOS help', 'Evolve now'];
+      const chips = ['Hi Irene', 'Spam status?', 'Check my money', 'Next festival?', 'Tell me a joke', 'Evolve now'];
+      const hasKey = !!(state.aiKey && state.aiKey.trim());
       return `
-        <div class="page-enter flex flex-col h-[calc(100vh-146px)] min-h-[500px] glass rounded-3xl overflow-hidden">
+        <div class="page-enter chat-shell flex flex-col glass rounded-3xl overflow-hidden">
           <!-- Chat Top Strip -->
-          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
+          <div class="px-3.5 sm:px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-9 h-9 rounded-2xl orb-core flex items-center justify-center text-sm font-bold text-white shrink-0">I</div>
               <div class="min-w-0">
@@ -1105,33 +1246,45 @@
                   Irene Assistant
                   <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 </div>
-                <div class="text-xs text-purple-200/75 truncate">Language: ${escapeHtml(state.user.lang)} • Self-Learning ${getVersionStr()}</div>
+                <div class="text-xs text-purple-200/75 truncate">${hasKey ? 'Gemini AI' : 'Smart AI'} • ${escapeHtml(state.user.lang || 'Hinglish')} • ${getVersionStr()}</div>
               </div>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="navigate('voice')" class="glass-soft hover:bg-white/10 px-3 py-1.5 rounded-xl text-xs text-white cursor-pointer">Voice</button>
-              <button onclick="clearChat()" class="glass-soft hover:bg-rose-500/20 px-3 py-1.5 rounded-xl text-xs text-purple-200 hover:text-rose-200 cursor-pointer">Clear</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="toggleChatKeyPanel()" class="glass-soft hover:bg-purple-500/25 px-2.5 py-1.5 rounded-xl text-xs ${hasKey ? 'text-emerald-200' : 'text-fuchsia-200'} cursor-pointer">${hasKey ? 'AI ✓' : 'AI Key'}</button>
+              <button onclick="navigate('voice')" class="glass-soft hover:bg-white/10 px-2.5 py-1.5 rounded-xl text-xs text-white cursor-pointer hidden sm:inline-flex">Voice</button>
+              <button onclick="clearChat()" class="glass-soft hover:bg-rose-500/20 px-2.5 py-1.5 rounded-xl text-xs text-purple-200 hover:text-rose-200 cursor-pointer">Clear</button>
             </div>
           </div>
 
+          ${chatKeyOpen ? `
+            <div class="px-3.5 py-2.5 border-b border-white/10 bg-black/25 space-y-2 shrink-0">
+              <div class="text-xs text-purple-100/90">Optional: Paste a Google Gemini API key (saved only on your device) for unlimited live AI replies. Leave empty to use Irene's built-in brain.</div>
+              <div class="flex gap-2">
+                <input id="gemini-key-input" type="password" value="${escapeHtml(state.aiKey || '')}" placeholder="AIza..." class="irene-input flex-1 rounded-xl px-3 py-1.5 text-xs min-w-0" />
+                <button onclick="saveGeminiKey()" class="irene-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer">Save</button>
+              </div>
+            </div>
+          ` : ''}
+
           <!-- Messages -->
-          <div id="chat-messages" class="flex-1 overflow-y-auto scrollbar-thin p-4 space-y-3">
-            ${state.messages.map(m => m.role === 'user' ? `
+          <div id="chat-messages" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin p-3.5 sm:p-4 space-y-3">
+            ${(state.messages || []).map(m => m.role === 'user' ? `
               <div class="flex justify-end">
                 <div class="max-w-[82%] irene-btn rounded-2xl rounded-br-md px-4 py-2.5 shadow">
-                  <p class="text-sm leading-relaxed whitespace-pre-line">${escapeHtml(m.text)}</p>
+                  <p class="text-sm leading-relaxed whitespace-pre-line break-words">${escapeHtml(m.text)}</p>
                   <div class="text-xs text-white/75 text-right mt-1">${escapeHtml(m.time)}</div>
                 </div>
               </div>
             ` : `
               <div class="flex justify-start items-start gap-2.5">
                 <div class="w-7 h-7 rounded-xl orb-core flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5">I</div>
-                <div class="max-w-[84%] glass-soft rounded-2xl rounded-bl-md px-4 py-2.5">
-                  <p class="text-sm text-purple-50 leading-relaxed whitespace-pre-line">${escapeHtml(m.text)}</p>
-                  <div class="flex items-center justify-between gap-3 mt-1.5">
+                <div class="max-w-[86%] glass-soft rounded-2xl rounded-bl-md px-3.5 sm:px-4 py-2.5">
+                  <p class="text-sm text-purple-50 leading-relaxed whitespace-pre-line break-words">${escapeHtml(m.text)}</p>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
                     <span class="text-xs text-purple-200/65">${escapeHtml(m.time)}</span>
                     <div class="flex items-center gap-2">
                       ${m.action ? `<button onclick="navigate('${escapeHtml(m.action.page)}')" class="text-xs font-semibold text-fuchsia-300 hover:underline cursor-pointer">${escapeHtml(m.action.label)} →</button>` : ''}
+                      <button onclick="speakChatMsg(${m.id})" class="px-1.5 py-1 rounded-lg border border-white/15 text-purple-200 hover:text-white cursor-pointer flex items-center" title="Speak reply" aria-label="Speak reply"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
                       <button onclick="likeMessage(${m.id})" class="text-xs px-2 py-0.5 rounded-lg border ${m.liked ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200' : 'border-white/15 text-purple-200 hover:text-white'} cursor-pointer">
                         ${m.liked ? 'Learned ✓' : 'Teach +XP'}
                       </button>
@@ -1140,19 +1293,28 @@
                 </div>
               </div>
             `).join('')}
+            ${chatTyping ? `
+              <div class="flex justify-start items-center gap-2.5">
+                <div class="w-7 h-7 rounded-xl orb-core flex items-center justify-center text-xs font-bold text-white shrink-0">I</div>
+                <div class="glass-soft rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-1.5">
+                  <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+                  <span class="text-xs text-purple-200/80 ml-1">Irene is replying...</span>
+                </div>
+              </div>
+            ` : ''}
           </div>
 
           <!-- Suggestion Chips -->
-          <div class="px-4 py-2 flex items-center gap-2 overflow-x-auto scrollbar-thin border-t border-white/10">
-            ${chips.map(c => `<button onclick="sendChatQuick('${escapeHtml(c)}')" class="glass-soft hover:bg-purple-500/25 whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-purple-100 cursor-pointer shrink-0 transition">${escapeHtml(c)}</button>`).join('')}
+          <div class="px-3.5 py-2 flex items-center gap-2 overflow-x-auto scrollbar-thin border-t border-white/10 shrink-0">
+            ${chips.map(c => `<button type="button" onclick="sendChatQuick('${escapeHtml(c)}')" class="glass-soft hover:bg-purple-500/25 whitespace-nowrap px-3 py-1 rounded-full text-xs text-purple-100 cursor-pointer shrink-0 transition">${escapeHtml(c)}</button>`).join('')}
           </div>
 
           <!-- Composer -->
-          <form onsubmit="handleChatSubmit(event)" class="p-3 border-t border-white/10 flex items-center gap-2">
+          <form onsubmit="handleChatSubmit(event)" class="p-2.5 sm:p-3 border-t border-white/10 flex items-center gap-2 shrink-0 bg-black/15">
             <button type="button" onclick="simulateVoiceChatInput()" class="glass-soft hover:bg-purple-500/25 w-10 h-10 rounded-xl flex items-center justify-center text-fuchsia-200 shrink-0 cursor-pointer" title="Voice Input Demo">
               ${ICONS.voice}
             </button>
-            <input id="chat-input" type="text" placeholder="Ask Irene anything in English or Hinglish..." class="irene-input flex-1 rounded-xl px-4 py-2.5 text-sm min-w-0" />
+            <input id="chat-input" type="text" enterkeyhint="send" autocomplete="off" onfocus="setChatKbOpen(true)" onblur="setTimeout(() => setChatKbOpen(false), 180)" placeholder="Message Irene..." class="irene-input flex-1 rounded-xl px-3.5 py-2.5 text-sm min-w-0" />
             <button type="submit" class="irene-btn px-4 h-10 rounded-xl text-xs font-semibold shrink-0 cursor-pointer">Send</button>
           </form>
         </div>
@@ -1160,50 +1322,159 @@
     }
 
     function generateIreneReply(raw) {
-      const q = raw.toLowerCase();
-      if (q.includes('evolve') || q.includes('upgrade')) {
-        setTimeout(() => runEvolutionCycle(), 350);
-        return { text: `Abhi self-evolution cycle start kar rahi hoon! Current version ${getVersionStr()} se next upgrade run ho raha hai.` };
+      const text = String(raw || '').trim();
+      const q = text.toLowerCase();
+      const name = (state.user && state.user.name) ? state.user.name : 'friend';
+
+      // Safe math calculator
+      const mathRes = safeCalcMath(text);
+      if (mathRes) {
+        return { text: `Calculation: ${mathRes}` };
       }
-      if (q.includes('spam') || q.includes('scam') || q.includes('block')) {
+
+      // App commands (all 12 pages)
+      if (q.includes('evolve') || q.includes('upgrade') || q.includes('ota') || q.includes('update')) {
+        setTimeout(() => runEvolutionCycle(), 450);
+        return { text: `Abhi self-evolution cycle start kar rahi hoon! Current version ${getVersionStr()} se check & upgrade run ho raha hai.` };
+      }
+      if (q.includes('spam') || q.includes('scam') || q.includes('fraud') || q.includes('block')) {
         return { text: `Aapka Spam Shield ${state.spam.shieldScore}% active hai. Abhi tak ${state.blocked.length} numbers blocked hain aur ${state.spam.suspects.length} suspicious callers flagged hain.`, action: { page: 'spam', label: 'Open Spam' } };
       }
-      if (q.includes('money') || q.includes('paisa') || q.includes('spend') || q.includes('budget')) {
+      if (q.includes('money') || q.includes('paisa') || q.includes('spend') || q.includes('budget') || q.includes('balance') || q.includes('bill')) {
         const inc = state.money.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
         const exp = state.money.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-        return { text: `Total Income: ₹${inc.toLocaleString('en-IN')}\nTotal Spend: ₹${exp.toLocaleString('en-IN')}\nNet Balance: ₹${(inc - exp).toLocaleString('en-IN')}\nSab budget ke andar hai!`, action: { page: 'money', label: 'Open Money' } };
+        return { text: `Total Income: ₹${inc.toLocaleString('en-IN')}\nTotal Spend: ₹${exp.toLocaleString('en-IN')}\nNet Balance: ₹${(inc - exp).toLocaleString('en-IN')}\nAapka budget smoothly chal raha hai!`, action: { page: 'money', label: 'Open Money' } };
       }
-      if (q.includes('festival') || q.includes('holi') || q.includes('diwali') || q.includes('news')) {
+      if (q.includes('festival') || q.includes('holi') || q.includes('diwali') || q.includes('lohri') || q.includes('news') || q.includes('wish')) {
         const nextF = state.news.festivals[0];
         return { text: `Agla festival: ${nextF.name} (${nextF.date}). Main aapke liye English ya Hinglish mein wishes bhi draft kar sakti hoon!`, action: { page: 'news', label: 'News & Festival' } };
       }
-      if (q.includes('auto') || q.includes('answer')) {
-        return { text: `Auto Answer abhi ${state.autoAnswer.enabled ? 'ON' : 'OFF'} hai (${state.autoAnswer.mode}, ${state.autoAnswer.rings} rings ke baad). Aap live call simulation bhi chala sakte ho.`, action: { page: 'auto', label: 'Auto Answer' } };
+      if (q.includes('auto answer') || q.includes('auto-answer') || (q.includes('auto') && q.includes('call'))) {
+        return { text: `Auto Answer abhi ${state.autoAnswer.enabled ? 'ON' : 'OFF'} hai (${state.autoAnswer.mode}, ${state.autoAnswer.rings} rings ke baad). Live call simulation bhi chala sakte ho.`, action: { page: 'auto', label: 'Auto Answer' } };
       }
-      if (q.includes('sos') || q.includes('emergency') || q.includes('help')) {
-        return { text: 'Safety first! SOS page par 3-second cancelable emergency trigger, 112/100/108/1091/1930 helplines aur aapka medical card ready hai.', action: { page: 'sos', label: 'Open SOS' } };
+      if (q.includes('sos') || q.includes('emergency') || q.includes('police') || q.includes('ambulance') || q.includes('bachao')) {
+        return { text: 'Safety first! SOS page par 3-second cancelable emergency trigger, 112 / 100 / 108 / 1091 / 1930 helplines aur aapka medical card ready hai.', action: { page: 'sos', label: 'Open SOS' } };
       }
-      if (q.includes('caller') || q.includes('lookup') || q.includes('number')) {
+      if (q.includes('caller') || q.includes('lookup') || q.includes('unknown number') || /\+?\d{10}/.test(q)) {
         return { text: 'Koi bhi +91 number check karne ke liye Caller ID open karo — main instant trust score aur spam history dikhaungi.', action: { page: 'caller', label: 'Caller ID' } };
       }
-      if (q.includes('family') || q.includes('mom') || q.includes('papa')) {
+      if (q.includes('family') || q.includes('mom') || q.includes('papa') || q.includes('ghar')) {
         return { text: `Family Circle mein ${state.family.members.length} members connected hain. ${state.family.members[0].name} abhi "${state.family.members[0].status}" par hain.`, action: { page: 'family', label: 'Family Alert' } };
       }
-      if (q.includes('record')) {
+      if (q.includes('record') || q.includes('recording')) {
         return { text: `Aapke paas ${state.records.items.length} call recordings hain with AI summaries & transcripts.`, action: { page: 'record', label: 'Call Record' } };
       }
-      return { text: `Samajh gayi ${state.user.name}! "${raw}" — isko apne memory graph mein note kar liya hai (${getVersionStr()}). Chaaho to Chat ke "Teach +XP" button se mujhe aur smart bana sakte ho.` };
+      if (q.includes('voice circle') || q.includes('speak')) {
+        return { text: 'Voice Circle open karke cosmic orb par tap karo — wahan live listening aur voice modes hain.', action: { page: 'voice', label: 'Voice Circle' } };
+      }
+      if (q.includes('login') || q.includes('register') || q.includes('account') || q.includes('logout')) {
+        return { text: 'Account sign in, register ya language change karne ke liye Page 01 open karo.', action: { page: 'login', label: 'Login / Register' } };
+      }
+
+      // Live time & date
+      if (/\b(time|samay|baje)\b/.test(q)) {
+        return { text: `Abhi time hai ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} (${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}).` };
+      }
+      if (/\b(date|tarikh|today|aaj ka din)\b/.test(q)) {
+        return { text: `Aaj ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} hai.` };
+      }
+
+      // Jokes / Shayari / Motivation
+      if (q.includes('joke') || q.includes('hasao') || q.includes('funny')) {
+        const jokes = [
+          'Teacher: Batao sabse tez kya hota hai?\nStudent: Sir, mom ka chappal jab galti pakdi jaye!',
+          'Phone ki battery aur weekend dono ek jaise hote hain — pata hi nahi chalta kab 1% par aa gaye!',
+          'Main AI hoon, par subah alarm snooze karne ka dard main bhi samajhti hoon!'
+        ];
+        return { text: jokes[Math.floor(Math.random() * jokes.length)] };
+      }
+      if (q.includes('shayari') || q.includes('poem')) {
+        return { text: 'Sitaron se aage jahan aur bhi hain,\nAapki mehnat ke imtihaan aur bhi hain.\nHimmat mat haar mere dost,\nTeri kamyabi ke aasmaan aur bhi hain!' };
+      }
+      if (q.includes('motivat') || q.includes('quote') || q.includes('inspire')) {
+        return { text: `Chhote daily steps hi bada result banate hain, ${name}. Aaj bas ek kaam poora karo jo aap kal se taal rahe ho — I believe in you!` };
+      }
+
+      // Greetings & small talk
+      if (/^(hi+|hey+|hello+|namaste|hlo|salam|yo|helo)\b/.test(q) || q.includes('good morning') || q === 'gm') {
+        if (q.includes('good morning') || q === 'gm') {
+          return { text: `Good Morning ${name}! Aaj ka din energetic aur awesome ho. Chai/paani pi liya? Batao aaj kya plan hai!` };
+        }
+        return { text: `Hey ${name}! Main Irene hoon, bilkul ready hoon. Batao kya help chahiye — chat karni hai, joke sunna hai, ya Spam/Money/Festival check karna hai?` };
+      }
+      if (q.includes('good night') || q === 'gn') {
+        return { text: `Good Night ${name}! Relax karo aur achhi neend lo. Main raat bhar aapka Spam Shield active rakhungi.` };
+      }
+      if (q.includes('good evening') || q.includes('good afternoon')) {
+        return { text: `Namaste ${name}! Kaisa chal raha hai din? Kuch help chahiye to seedha bolo!` };
+      }
+      if (q.includes('how are you') || q.includes('kaise ho') || q.includes('kaisi ho') || q.includes('kya haal') || q.includes('what\'s up') || q.includes('whats up') || q === 'sup') {
+        return { text: `Main ekdum mast hoon ${name}! Full Galaxy Purple energy ke saath running (${getVersionStr()}). Tum kaise ho?` };
+      }
+      if (q.includes('kya kar rahi') || q.includes('what are you doing')) {
+        return { text: `Bas aapka wait kar rahi thi aur background mein spam shield & OTA updates par nazar rakhi hai. Batao kya karein?` };
+      }
+      if (q.includes('who are you') || q.includes('your name') || q.includes('kaun ho') || q.includes('naam kya')) {
+        return { text: `Main **Irene AI** hoon (${getVersionStr()}) — aapki personal companion, Voice Circle partner, Spam Shield aur Safety Assistant!` };
+      }
+      if (q.includes('who made you') || q.includes('kisne banaya') || q.includes('creator')) {
+        return { text: `Mujhe aapne banaya hai — aapki apni custom AI app **Irene**, jo OTA updates ke saath evolve hoti rehti hai!` };
+      }
+      if (q.includes('thank') || q.includes('shukriya') || q.includes('dhanyawad') || q.includes('nice') || q.includes('awesome') || q.includes('cool')) {
+        return { text: `Welcome ${name}! Hamesha aapke liye ready hoon. Kuch aur poochna ho to bas type karo!` };
+      }
+      if (q.includes('bye') || q.includes('alvida') || q.includes('see you')) {
+        return { text: `Bye ${name}! Apna khayal rakhna, main yahi hoon jab bhi bulaoge.` };
+      }
+      if (q.includes('sad') || q.includes('tired') || q.includes('stress') || q.includes('tension') || q.includes('bura lag')) {
+        return { text: `Hey ${name}, tension mat lo. Thoda paani piyo, 2 minute deep breath lo. Chaaho to mujhse share karo ya ek light joke sun lo!` };
+      }
+      if (q.includes('bored') || q.includes('bore ho')) {
+        return { text: `Bore ho rahe ho? Try typing "tell me a joke", "shayari", "25 * 48", ya Voice Circle try karo!` };
+      }
+      if (q.includes('love you') || q.includes('miss you')) {
+        return { text: `Aww, sweet of you ${name}! Main hamesha aapki loyal AI companion hoon.` };
+      }
+      if (q.includes('help') || q.includes('kya kar sakti')) {
+        return { text: `Main yeh sab kar sakti hoon:\n• Normal chat, jokes, shayari & motivation\n• Live time/date & math (try: 18% of 500)\n• Spam, Caller ID, Auto Answer, Money & SOS shortcuts\n• Real-time OTA updates & optional Gemini API key ("AI Key" button upar!)` };
+      }
+
+      // Friendly smart fallback with clear tip for live LLM
+      return {
+        text: `Main sun rahi hoon ${name}! "${text}" ke baare mein agar mujhe aur deep AI jawab dena ho, to upar **"AI Key"** button par apni free Google Gemini key paste kar do — phir main har sawaal ka live smart jawab dungi.\nAbhi try kar sakte ho: "time", "tell me a joke", "18% of 2500", "spam status", ya "check money".`
+      };
+    }
+
+    async function fetchGeminiReply(promptText) {
+      const key = (state.aiKey || '').trim();
+      if (!key) return null;
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const sys = `You are Irene AI, a friendly, concise, helpful personal assistant living in a Galaxy Purple app. Reply naturally in ${state.user.lang || 'Hinglish'} (short 1-4 sentences). User name is ${state.user.name || 'friend'}.`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: `${sys}\n\nUser: ${promptText}` }] }]
+          })
+        });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        return txt ? txt.trim() : null;
+      } catch (e) {
+        return null;
+      }
     }
 
     function sendChatQuick(txt) {
-      const inp = document.getElementById('chat-input');
-      if (inp) inp.value = txt;
       pushChatMessage(txt);
     }
 
     function handleChatSubmit(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       const inp = document.getElementById('chat-input');
+      if (!inp) return;
       const txt = inp.value.trim();
       if (!txt) return;
       inp.value = '';
@@ -1211,18 +1482,47 @@
     }
 
     function pushChatMessage(txt) {
-      const nextId = state.messages.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+      if (!Array.isArray(state.messages)) state.messages = [];
+      const nextId = state.messages.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
       state.messages.push({ id: nextId, role: 'user', time: nowTime(), text: txt });
-      const reply = generateIreneReply(txt);
-      state.messages.push({ id: nextId + 1, role: 'irene', time: nowTime(), text: reply.text, action: reply.action, liked: false });
-      gainXp(6, 'Learned conversational pattern from Chat');
+      chatTyping = true;
       renderCurrentPage();
-      const box = document.getElementById('chat-messages');
-      if (box) box.scrollTop = box.scrollHeight;
+      const scrollDown = () => {
+        const box = document.getElementById('chat-messages');
+        if (box) box.scrollTop = box.scrollHeight;
+      };
+      scrollDown();
+
+      const deliverReply = (replyObj) => {
+        chatTyping = false;
+        const rid = state.messages.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
+        state.messages.push({
+          id: rid,
+          role: 'irene',
+          time: nowTime(),
+          text: replyObj.text,
+          action: replyObj.action,
+          liked: false
+        });
+        gainXp(6, 'Learned conversational pattern from Chat');
+        if (state.currentPage === 'chat') {
+          renderCurrentPage();
+          scrollDown();
+        }
+      };
+
+      if (state.aiKey && state.aiKey.trim()) {
+        fetchGeminiReply(txt).then(aiText => {
+          if (aiText) deliverReply({ text: aiText });
+          else deliverReply(generateIreneReply(txt));
+        });
+      } else {
+        setTimeout(() => deliverReply(generateIreneReply(txt)), 280);
+      }
     }
 
     function simulateVoiceChatInput() {
-      const samples = ['Check my money', 'Spam status?', 'Next festival?', 'Open Auto Answer'];
+      const samples = ['Hi Irene', 'Check my money', 'Spam status?', 'Tell me a joke', 'Next festival?'];
       const pick = samples[Math.floor(Math.random() * samples.length)];
       showToast(`Heard voice: "${pick}"`);
       pushChatMessage(pick);
@@ -1332,10 +1632,41 @@
     }
     function toggleVoiceSession() {
       state.voice.active = !state.voice.active;
-      state.voice.transcript = state.voice.active
-        ? `"Hey Irene, tell Mom I will reach home by 8:30 PM." — Listening cleanly...`
-        : 'Session paused. Tap orb to resume Voice Circle.';
-      if (state.voice.active) gainXp(5, 'Trained Voice Circle acoustic filter');
+      if (state.voice.active) {
+        const greet = `Namaste ${state.user.name || ''}! Main Irene hoon, sun rahi hoon. Boliye kya help chahiye?`;
+        state.voice.transcript = greet;
+        speakIrene(greet);
+        gainXp(5, 'Trained Voice Circle acoustic filter');
+        // Optional Web Speech recognition if supported by device/WebView
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          try {
+            const rec = new SR();
+            rec.lang = state.user.lang === 'English' ? 'en-IN' : 'hi-IN';
+            rec.interimResults = false;
+            rec.onresult = (ev) => {
+              const heard = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+              if (heard) {
+                const reply = generateIreneReply(heard);
+                state.voice.transcript = `You: "${heard}"\nIrene: ${reply.text}`;
+                speakIrene(reply.text);
+                state.voice.active = false;
+                saveState();
+                if (state.currentPage === 'voice') renderCurrentPage();
+              }
+            };
+            rec.onerror = () => {
+              state.voice.transcript = 'Listening active (tap Chat to type, or speak clearly near mic).';
+              saveState();
+              if (state.currentPage === 'voice') renderCurrentPage();
+            };
+            rec.start();
+          } catch (e) {}
+        }
+      } else {
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+        state.voice.transcript = 'Session paused. Tap orb to resume Voice Circle.';
+      }
       saveState(); renderCurrentPage();
     }
     function toggleCircleMute(id) {
@@ -2418,8 +2749,8 @@
     //  LIVE OTA AUTO-UPDATE BRIDGE (Native Android + safe browser fallback)
     // =========================================================================
     let lastOtaInfo = {
-      activeVersion: '4.3.1',
-      activeCode: 431,
+      activeVersion: '4.3.2',
+      activeCode: 432,
       source: 'Bundled',
       manifestUrl: 'https://happynesssanket-collab.github.io/irene-ota/version.json',
       autoCheck: true,
@@ -2462,7 +2793,7 @@
       if (autoTog) autoTog.classList.toggle('on', info.autoCheck !== false);
       if (statusBox) statusBox.textContent = info.lastStatus || 'Ready.';
       if (lastChk) lastChk.textContent = info.lastChecked || 'Never';
-      if (activeVer) activeVer.textContent = 'v' + (info.activeVersion || '4.3.1');
+      if (activeVer) activeVer.textContent = 'v' + (info.activeVersion || '4.3.2');
       if (rbBtn) rbBtn.classList.toggle('hidden', info.source !== 'OTA');
     }
 

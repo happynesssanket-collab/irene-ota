@@ -1,9 +1,9 @@
 {
-  "version": "4.3.1",
-  "versionCode": 431,
+  "version": "4.3.2",
+  "versionCode": 432,
   "bundleUrl": "https://happynesssanket-collab.github.io/irene-ota/index.html",
-  "sha256": "b15c250a5778b4232406ab6918d593125ab50becaf38e92930b5064116cedd2b",
+  "sha256": "76be27101529499280731e8fff1b368e7805e52bcae51e61c7b657e44f0c81ba",
   "rulesUrl": "https://happynesssanket-collab.github.io/irene-ota/rules.json",
   "rulesSha256": "a10d8d6d3aabddd51b032968b923dcb370364e332d179689a76910d357f4d897",
-  "notes": "Irene AI v4.3.1 live OTA release hosted on GitHub Pages with SHA-256 verification and rules.json sync."
+  "notes": "Fixed mobile Chat overlap & keyboard handling, added typing indicator, smart Hinglish/English conversational replies, safe math, voice speak, and optional Gemini AI Key."
 }
